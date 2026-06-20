@@ -1,10 +1,9 @@
 package com.github.teamfossilsarcheology.fossil.world.dimension;
 
 import com.github.teamfossilsarcheology.fossil.FossilMod;
-import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -15,9 +14,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
-import org.apache.commons.lang3.NotImplementedException;
 
 import java.util.OptionalLong;
 
@@ -46,7 +44,7 @@ public class ModDimensions {
     public static void register() {
     }
 
-    public static void bootstrap(BootstapContext<DimensionType> context) {
+    public static void bootstrap(BootstrapContext<DimensionType> context) {
         context.register(ANU_LAIR_TYPE, CUSTOM);
         context.register(TREASURE_ROOM_TYPE, CUSTOM);
     }
@@ -65,11 +63,9 @@ public class ModDimensions {
         int z = (int) spawnPoint.z;
         BlockPos.betweenClosed(x - 2, y + 1, z - 2, x + 2, y + 3, z + 2).forEach(blockPos -> anuLair.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState()));
         BlockPos.betweenClosed(x - 2, y, z - 2, x + 2, y, z + 2).forEach(blockPos -> anuLair.setBlockAndUpdate(blockPos, Blocks.OBSIDIAN.defaultBlockState()));
-        changeDimension(entity, anuLair, new PortalInfo(spawnPoint, entity.getDeltaMovement(), 0, 90));
-    }
-
-    @ExpectPlatform
-    public static void changeDimension(Entity entity, ServerLevel level, PortalInfo portalInfo) {
-        throw new NotImplementedException();
+        // 1.21: Entity.changeDimension takes a DimensionTransition (which carries the target level) directly on all
+        // loaders, so the old @ExpectPlatform changeDimension(Entity, ServerLevel, PortalInfo) + ModTeleporter indirection
+        // is no longer needed. The forge/fabric ModDimensionsImpl.changeDimension(...) are now orphaned and should be removed.
+        entity.changeDimension(new DimensionTransition(anuLair, spawnPoint, entity.getDeltaMovement(), 0, 90, DimensionTransition.DO_NOTHING));
     }
 }

@@ -9,6 +9,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
@@ -94,7 +95,7 @@ public class SifterBlockEntity extends MachineContainerBlockEntity {
 
 
     public boolean isSiftable(ItemStack stack) {
-        return ModRecipes.getSifterRecipeForItem(new SimpleContainer(stack), level) != null;
+        return ModRecipes.getSifterRecipeForItem(new SingleRecipeInput(stack), level) != null;
     }
 
     protected boolean canProcess() {
@@ -114,8 +115,8 @@ public class SifterBlockEntity extends MachineContainerBlockEntity {
 
     protected void createItem() {
         if (canProcess()) {
-            ItemStack result = ModRecipes.getSifterRecipeForItem(new SimpleContainer(items.get(0)), level)
-                    .assemble(this, level.registryAccess()).copy();
+            ItemStack result = ModRecipes.getSifterRecipeForItem(new SingleRecipeInput(items.get(0)), level)
+                    .getWeightedResult(level.random);
             for (int slot = 1; slot <= 5; slot++) {
                 ItemStack stackInSlot = items.get(slot);
                 if (ItemStack.isSameItem(stackInSlot, result) && stackInSlot.getCount() + result.getCount() < 64) {
@@ -146,6 +147,11 @@ public class SifterBlockEntity extends MachineContainerBlockEntity {
     @Override
     public @NotNull NonNullList<ItemStack> getItems() {
         return items;
+    }
+
+    @Override
+    protected void setItems(@NotNull NonNullList<ItemStack> items) {
+        this.items = items;
     }
 
     @Override

@@ -1,7 +1,6 @@
 package com.github.teamfossilsarcheology.fossil.network;
 
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.Prehistoric;
-import dev.architectury.networking.NetworkChannel;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.utils.Env;
 import net.minecraft.network.FriendlyByteBuf;
@@ -43,7 +42,7 @@ public class C2SHitPlayerMessage {
         });
     }
 
-    public static void register(NetworkChannel channel) {
+    public static void register(FossilNetworkChannel channel) {
         channel.register(C2SHitPlayerMessage.class, C2SHitPlayerMessage::write, C2SHitPlayerMessage::new, C2SHitPlayerMessage::apply);
     }
 }

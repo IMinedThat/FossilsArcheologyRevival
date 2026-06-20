@@ -35,6 +35,11 @@ public class FourTallFlowerBlock extends BushBlock implements BonemealableBlock 
     }
 
     @Override
+    protected com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.BushBlock> codec() {
+        return com.mojang.serialization.MapCodec.unit(this);
+    }
+
+    @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
         return super.mayPlaceOn(state, level, pos) || (state.is(Blocks.SAND) && defaultBlockState().is(ModBlockTags.PLANTABLE_ON_SAND));
     }
@@ -87,7 +92,7 @@ public class FourTallFlowerBlock extends BushBlock implements BonemealableBlock 
     }
 
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide) {
             if (player.getAbilities().instabuild) {
                 if (state.getValue(LAYER) == 0) {
@@ -103,7 +108,7 @@ public class FourTallFlowerBlock extends BushBlock implements BonemealableBlock 
                 dropResources(state, level, pos, null, player, player.getMainHandItem());
             }
         }
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
@@ -117,7 +122,7 @@ public class FourTallFlowerBlock extends BushBlock implements BonemealableBlock 
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return true;
     }
 

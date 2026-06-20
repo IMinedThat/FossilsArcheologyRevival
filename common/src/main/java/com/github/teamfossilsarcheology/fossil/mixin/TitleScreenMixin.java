@@ -34,7 +34,12 @@ public abstract class TitleScreenMixin extends Screen {
         super(component);
     }
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/PanoramaRenderer;render(FF)V"))
+    // TODO(Phase 5 client): re-target for 1.21 — TitleScreen.render no longer calls PanoramaRenderer.render(FF)V
+    //  directly; the panorama now renders via TitleScreen.renderPanorama(GuiGraphics, float)
+    //  (and PanoramaRenderer.render is now render(GuiGraphics,int,int,float,float)). All three injections below
+    //  target the removed call site, so require=0 makes them no-ops (custom parallax main menu disabled) instead
+    //  of hard-crashing mod load/datagen. Rework against renderPanorama to restore the feature.
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/PanoramaRenderer;render(FF)V"), require = 0, expect = 0)
     protected void renderCustomTitleScreen(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (FossilConfig.isEnabled(FossilConfig.CUSTOM_MAIN_MENU)) {
             fossil$layerTick++;
@@ -46,12 +51,12 @@ public abstract class TitleScreenMixin extends Screen {
         }
     }
 
-    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/PanoramaRenderer;render(FF)V"))
+    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/PanoramaRenderer;render(FF)V"), require = 0)
     protected boolean removePanorama(PanoramaRenderer instance, float deltaT, float alpha) {
         return !FossilConfig.isEnabled(FossilConfig.CUSTOM_MAIN_MENU);
     }
 
-    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIFFIIII)V"))
+    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIFFIIII)V"), require = 0)
     protected boolean removeOverlay(GuiGraphics instance, ResourceLocation atlasLocation, int x, int y, int width, int height, float uOffset, float vOffset, int uWidth, int vHeight, int textureWidth, int textureHeight) {
         return !FossilConfig.isEnabled(FossilConfig.CUSTOM_MAIN_MENU);
     }

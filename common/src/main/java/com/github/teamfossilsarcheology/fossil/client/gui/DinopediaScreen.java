@@ -15,10 +15,12 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.yggdrasil.ProfileResult;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import org.joml.Matrix4fStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
@@ -61,10 +63,14 @@ public class DinopediaScreen extends Screen {
                     if (player != null) {
                         return player.getName();
                     }
-                    GameProfile gameProfile = new GameProfile(key, null);
-                    gameProfile = Minecraft.getInstance().getMinecraftSessionService().fillProfileProperties(gameProfile, true);
-                    if (gameProfile.isComplete()) {
-                        return Component.literal(gameProfile.getName());
+                    // 1.21: fillProfileProperties(GameProfile, bool) / GameProfile.isComplete() removed.
+                    // Resolve via fetchProfile(UUID, bool) → ProfileResult.
+                    ProfileResult profileResult = Minecraft.getInstance().getMinecraftSessionService().fetchProfile(key, true);
+                    if (profileResult != null) {
+                        GameProfile gameProfile = profileResult.profile();
+                        if (gameProfile != null && gameProfile.getName() != null && !gameProfile.getName().isEmpty()) {
+                            return Component.literal(gameProfile.getName());
+                        }
                     }
                     return Component.literal("Invalid User");
                 }
@@ -99,8 +105,9 @@ public class DinopediaScreen extends Screen {
      * Renders the entity in the dinopedia with a fixed y-rotation and a scale
      */
     public static void renderEntityInDinopedia(int posX, int posY, LivingEntity entity) {
-        PoseStack poseStack = RenderSystem.getModelViewStack();
-        poseStack.pushPose();
+        // 1.21: getModelViewStack() returns a joml Matrix4fStack (pushMatrix/popMatrix), not a PoseStack.
+        Matrix4fStack poseStack = RenderSystem.getModelViewStack();
+        poseStack.pushMatrix();
         poseStack.translate(posX, posY, 1050);
         poseStack.scale(1, 1, -1);
         RenderSystem.applyModelViewMatrix();
@@ -131,7 +138,7 @@ public class DinopediaScreen extends Screen {
         });
         bufferSource.endBatch();
         entityRenderDispatcher.setRenderShadow(true);
-        poseStack.popPose();
+        poseStack.popMatrix();
         RenderSystem.applyModelViewMatrix();
         Lighting.setupFor3DItems();
     }
@@ -177,7 +184,7 @@ public class DinopediaScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(guiGraphics);
+        renderBackground(guiGraphics, mouseX, mouseY, partialTick);
         renderBackgroundLayer(guiGraphics, mouseX, mouseY);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         renderForegroundLayer(guiGraphics, mouseX, mouseY, partialTick);

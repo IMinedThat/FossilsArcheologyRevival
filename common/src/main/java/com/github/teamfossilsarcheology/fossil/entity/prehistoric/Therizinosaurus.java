@@ -65,9 +65,9 @@ public class Therizinosaurus extends Prehistoric implements PrehistoricShearable
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(SHEARED, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SHEARED, false);
     }
 
     @Override
@@ -116,7 +116,7 @@ public class Therizinosaurus extends Prehistoric implements PrehistoricShearable
             shear(SoundSource.PLAYERS);
             gameEvent(GameEvent.SHEAR, player);
             if (!level().isClientSide) {
-                itemStack.hurtAndBreak(1, player, player2 -> player2.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }

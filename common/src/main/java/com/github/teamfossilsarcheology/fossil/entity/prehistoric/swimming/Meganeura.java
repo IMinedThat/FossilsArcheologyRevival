@@ -27,7 +27,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -49,16 +48,16 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.Animation;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.Animation;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 import java.util.Optional;
 
-import static software.bernie.geckolib.core.animation.Animation.LoopType.LOOP;
-import static software.bernie.geckolib.core.animation.Animation.LoopType.PLAY_ONCE;
+import static software.bernie.geckolib.animation.Animation.LoopType.LOOP;
+import static software.bernie.geckolib.animation.Animation.LoopType.PLAY_ONCE;
 
 
 public class Meganeura extends Prehistoric implements FlyingAnimal, SwimmingAnimal {
@@ -114,13 +113,13 @@ public class Meganeura extends Prehistoric implements FlyingAnimal, SwimmingAnim
     }
 
     @Override
-    public void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(ATTACHED_X, 0f);
-        entityData.define(ATTACHED_Y, 0f);
-        entityData.define(ATTACHED_Z, 0f);
-        entityData.define(ATTACHED_FACE, Direction.UP);
-        entityData.define(ATTACHED, false);
+    public void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ATTACHED_X, 0f);
+        builder.define(ATTACHED_Y, 0f);
+        builder.define(ATTACHED_Z, 0f);
+        builder.define(ATTACHED_FACE, Direction.UP);
+        builder.define(ATTACHED, false);
     }
 
     @Override
@@ -162,11 +161,11 @@ public class Meganeura extends Prehistoric implements FlyingAnimal, SwimmingAnim
     }
 
     @Override
-    public @NotNull EntityDimensions getDimensions(Pose poseIn) {
+    protected @NotNull EntityDimensions getDefaultDimensions(Pose poseIn) {
         if (usesAttachHitBox()) {
-            return super.getDimensions(poseIn).scale(1, 2);
+            return super.getDefaultDimensions(poseIn).scale(1, 2);
         }
-        return super.getDimensions(poseIn);
+        return super.getDefaultDimensions(poseIn);
     }
 
     @Override
@@ -287,10 +286,9 @@ public class Meganeura extends Prehistoric implements FlyingAnimal, SwimmingAnim
         return !isBaby();
     }
 
-    @Override
-    public boolean canBreatheUnderwater() {
-        return isBaby();
-    }
+    //1.21.1: LivingEntity#canBreatheUnderwater() is now final (reads the can_breathe_under_water entity_type tag).
+    //Babies used to breathe underwater while adults fly — that conditional can't be expressed by a static tag.
+    //TODO(Phase 5): re-implement baby-only underwater breathing (e.g. via custom air-supply handling).
 
     @Override
     public boolean isAmphibious() {
@@ -322,10 +320,7 @@ public class Meganeura extends Prehistoric implements FlyingAnimal, SwimmingAnim
         return isBaby() ? PrehistoricEntityInfoAI.Moving.SEMI_AQUATIC : PrehistoricEntityInfoAI.Moving.FLIGHT;
     }
 
-    @Override
-    public @NotNull MobType getMobType() {
-        return MobType.ARTHROPOD;
-    }
+    // PORT TODO (Phase 4): vanilla MobType removed in 1.21.1; add to minecraft:arthropod entity_type tag.
 
     @Nullable
     @Override

@@ -179,7 +179,7 @@ public class ClientInit {
 
     private static void registerItemProperties() {
         ItemPropertiesRegistry.register(ModItems.LASER_POINTER.get(),
-                new ResourceLocation("using"), (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1 : 0);
+                ResourceLocation.parse("using"), (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1 : 0);
     }
 
     private static void registerEntityRenderers() {

@@ -45,14 +45,15 @@ public class AnuDead extends LivingEntity {
     public @NotNull InteractionResult interact(Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer serverPlayer) {
 
-            if (player.portalTime > 0) {
-                player.portalTime = 10;
+            //1.21.1: portalTime field removed; use the portal cooldown to debounce repeated teleports.
+            if (player.isOnPortalCooldown()) {
+                player.setPortalCooldown(10);
             } else if (!player.level().dimension().equals(ModDimensions.TREASURE_ROOM)) {
-                player.portalTime = 10;
+                player.setPortalCooldown(10);
                 ServerLevel treasureLevel = serverPlayer.server.getLevel(ModDimensions.TREASURE_ROOM);
                 serverPlayer.teleportTo(treasureLevel, 6.5, 72.5, 6.5, 0, 0);
             } else {
-                player.portalTime = 10;
+                player.setPortalCooldown(10);
                 serverPlayer.teleportTo(serverPlayer.server.getLevel(Level.OVERWORLD), 0, 60, 0, 0, 0);
             }
             return InteractionResult.sidedSuccess(false);

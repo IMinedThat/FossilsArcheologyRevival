@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -40,25 +41,34 @@ public class AncientChestBlock extends BaseEntityBlock {
     }
 
     @Override
-    public @NotNull InteractionResult use(BlockState blockState, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.getBlockEntity(pos) instanceof AncientChestBlockEntity blockEntity) {
-            if (blockEntity.getState() == 0) {
-                ItemStack itemStack = player.getItemInHand(hand);
-                if (itemStack.is(ModItems.ANCIENT_KEY.get())) {
-                    blockEntity.setState(AncientChestBlockEntity.STATE_UNLOCKED);
-                    level.blockEvent(pos, blockState.getBlock(), AncientChestBlockEntity.STATE_EVENT, blockEntity.getState());
-                    if (!player.getAbilities().instabuild) {
-                        itemStack.shrink(1);
-                    }
-                }
-            } else if (blockEntity.getState() == 1) {
-                blockEntity.setState(AncientChestBlockEntity.STATE_OPENING);
-                blockEntity.setLidTimer(1);
+    protected com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.BaseEntityBlock> codec() {
+        return com.mojang.serialization.MapCodec.unit(this);
+    }
+
+    @Override
+    public @NotNull ItemInteractionResult useItemOn(ItemStack itemStack, BlockState blockState, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.getBlockEntity(pos) instanceof AncientChestBlockEntity blockEntity && blockEntity.getState() == 0) {
+            if (itemStack.is(ModItems.ANCIENT_KEY.get())) {
+                blockEntity.setState(AncientChestBlockEntity.STATE_UNLOCKED);
                 level.blockEvent(pos, blockState.getBlock(), AncientChestBlockEntity.STATE_EVENT, blockEntity.getState());
+                if (!player.getAbilities().instabuild) {
+                    itemStack.shrink(1);
+                }
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
+        }
+        return super.useItemOn(itemStack, blockState, level, pos, player, hand, hit);
+    }
+
+    @Override
+    public @NotNull InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.getBlockEntity(pos) instanceof AncientChestBlockEntity blockEntity && blockEntity.getState() == 1) {
+            blockEntity.setState(AncientChestBlockEntity.STATE_OPENING);
+            blockEntity.setLidTimer(1);
+            level.blockEvent(pos, blockState.getBlock(), AncientChestBlockEntity.STATE_EVENT, blockEntity.getState());
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        return super.use(blockState, level, pos, player, hand, hit);
+        return super.useWithoutItem(blockState, level, pos, player, hit);
     }
 
     @Nullable
@@ -86,7 +96,7 @@ public class AncientChestBlock extends BaseEntityBlock {
     }
 
     @Override
-    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+    public boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
     }
 

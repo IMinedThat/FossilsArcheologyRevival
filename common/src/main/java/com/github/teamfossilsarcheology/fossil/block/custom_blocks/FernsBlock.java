@@ -33,6 +33,11 @@ public class FernsBlock extends BushBlock implements BonemealableBlock {
         this.registerDefaultState(stateDefinition.any().setValue(AGE, 0));
     }
 
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.BushBlock> codec() {
+        return com.mojang.serialization.MapCodec.unit(this);
+    }
+
     public static boolean isUnderTree(BlockGetter level, BlockPos pos) {
         for (int i = 0; i <= 32; ++i) {
             if (level.getBlockState(pos.above(i)).is(BlockTags.LEAVES)) {
@@ -116,7 +121,7 @@ public class FernsBlock extends BushBlock implements BonemealableBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return true;
     }
 

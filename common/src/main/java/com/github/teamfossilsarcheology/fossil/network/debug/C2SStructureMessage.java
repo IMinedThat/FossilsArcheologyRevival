@@ -6,7 +6,7 @@ import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.Prehistor
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.PrehistoricFlying;
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.PrehistoricSwimming;
 import com.github.teamfossilsarcheology.fossil.util.Version;
-import dev.architectury.networking.NetworkChannel;
+import com.github.teamfossilsarcheology.fossil.network.FossilNetworkChannel;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -63,7 +63,7 @@ public class C2SStructureMessage {
             List<Instruction> instructions = List.of(
                     new Instruction.TeleportTo(BlockPos.containing(xOffset, 120, 0), 0),
                     new Instruction.MoveTo(BlockPos.containing(xOffset, 120, 45)));
-            prehistoric.finalizeSpawn(level, level.getCurrentDifficultyAt(prehistoric.blockPosition()), MobSpawnType.SPAWN_EGG, null, null);
+            prehistoric.finalizeSpawn(level, level.getCurrentDifficultyAt(prehistoric.blockPosition()), MobSpawnType.SPAWN_EGG, null);
             prehistoric.moveTo(xOffset, 120, 0, 0, 0);
             if (prehistoric instanceof PrehistoricSwimming swimming && !swimming.isAmphibious()) {
                 swimming.setNoAi(true);
@@ -87,7 +87,7 @@ public class C2SStructureMessage {
         }
     }
 
-    public static void register(NetworkChannel channel) {
+    public static void register(FossilNetworkChannel channel) {
         channel.register(C2SStructureMessage.class, C2SStructureMessage::write, C2SStructureMessage::new, C2SStructureMessage::apply);
     }
 }

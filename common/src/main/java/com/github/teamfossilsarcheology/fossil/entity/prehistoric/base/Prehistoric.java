@@ -94,16 +94,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.time.ZonedDateTime;
@@ -162,8 +162,8 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
         this.moveControl = new SmoothTurningMoveControl(this);
         this.lookControl = new PrehistoricLookControl(this);
         refreshDimensions();
-        if (this.getMobType() == MobType.WATER) {
-            this.setPathfindingMalus(BlockPathTypes.WATER, -1.0F);
+        if (this instanceof PrehistoricSwimming) { // 1.21.1: MobType removed; swimming subclass identifies former MobType.WATER
+            this.setPathfindingMalus(PathType.WATER, -1.0F);
             this.getNavigation().getNodeEvaluator().setCanFloat(true);
         }
         setPersistenceRequired();
@@ -248,30 +248,30 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(EATING, false);
-        entityData.define(MOOD, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(EATING, false);
+        builder.define(MOOD, 0);
         //Quick fix to ensure adults also update AGE_TICK on spawn (which call refreshDimensions)
-        entityData.define(AGE_TICK, data().adultAgeInTicks() - 1);
-        entityData.define(HUNGER, 0);
-        entityData.define(FLEEING, false);
-        entityData.define(SITTING, false);
-        entityData.define(SLEEPING, false);
-        entityData.define(CLIMBING, false);
-        entityData.define(CLIMBING_DIR, Direction.UP);
-        entityData.define(AGING_DISABLED, false);
-        entityData.define(DIMENSION_VER, new CompoundTag());
-        entityData.define(DATA_VARIANT, "");
+        builder.define(AGE_TICK, data().adultAgeInTicks() - 1);
+        builder.define(HUNGER, 0);
+        builder.define(FLEEING, false);
+        builder.define(SITTING, false);
+        builder.define(SLEEPING, false);
+        builder.define(CLIMBING, false);
+        builder.define(CLIMBING_DIR, Direction.UP);
+        builder.define(AGING_DISABLED, false);
+        builder.define(DIMENSION_VER, new CompoundTag());
+        builder.define(DATA_VARIANT, "");
         //TODO: Is this not synced to client?
-        entityData.define(GENDER, random.nextBoolean() ? (byte) 1 : 0);
-        entityData.define(CURRENT_ORDER, (byte) OrderType.WANDER.ordinal());
+        builder.define(GENDER, random.nextBoolean() ? (byte) 1 : 0);
+        builder.define(CURRENT_ORDER, (byte) OrderType.WANDER.ordinal());
 
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("disableGoalAI", false);
         tag.putBoolean("disableMoveAI", false);
         tag.putBoolean("disableLookAI", false);
-        entityData.define(DEBUG, tag);
+        builder.define(DEBUG, tag);
     }
 
     @Override
@@ -287,9 +287,11 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
             } else if (DIMENSION_VER.equals(key)) {
                 CompoundTag tag = entityData.get(DIMENSION_VER);
                 if (tag.contains("Width", Tag.TAG_FLOAT) && tag.contains("Height", Tag.TAG_FLOAT)) {
-                    dimensions = EntityDimensions.fixed(tag.getFloat("Width"), tag.getFloat("Height"));
-                    eyeHeight = getEyeHeight(getPose(), dimensions);
-
+                    //1.21.1: dimensions/eyeHeight are private now. Pin the synced size via frozenDimensions and
+                    //let setBoundingBox/refreshDimensions recompute the eye height from it.
+                    frozenDimensions = EntityDimensions.fixed(tag.getFloat("Width"), tag.getFloat("Height"));
+                    setBoundingBox(makeBoundingBox());
+                    reapplyPosition();
                 }
             }
         } else if (AGE_TICK.equals(key)) {
@@ -415,31 +417,51 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
         }
     }
 
+    /**
+     * 1.21.1: {@code getDimensions(Pose)} is final on LivingEntity, so size is driven through the overridable
+     * {@link #getDefaultDimensions(Pose)} hook. {@code Entity.dimensions}/{@code eyeHeight} are private, but the
+     * project's access widener / NeoForge AT make them public, so {@link #refreshDimensions()} assigns them
+     * directly (vanilla's refreshDimensions does the same; our override must replicate it, or the collision box
+     * and {@code getBbWidth()}/{@code getBbHeight()} stay stuck at the unscaled EntityType base size). A transient
+     * {@code frozenDimensions} pins a size (the old DIMENSION_VER behaviour) when growing would phase into blocks.
+     */
+    @Nullable
+    private EntityDimensions frozenDimensions;
+
     @Override
     public void refreshDimensions() {
-        EntityDimensions oldDimensions = dimensions;
+        EntityDimensions oldDimensions = getDimensions(getPose());
         Pose pose = getPose();
+        //Clear any previous freeze so getDimensions reflects the true target size.
+        frozenDimensions = null;
         EntityDimensions newDimensions = getDimensions(pose);
-        dimensions = newDimensions;
-        eyeHeight = getEyeHeight(pose, newDimensions);
+        //Push the scaled size into the (AT-widened) private Entity fields. makeBoundingBox(), getBbWidth() and
+        //getBbHeight() all read Entity.dimensions, so without this the collision box and shadow stay at the
+        //unscaled base size. Vanilla Entity.refreshDimensions does exactly this; our override replaces it.
+        this.dimensions = newDimensions;
+        this.eyeHeight = newDimensions.eyeHeight();
+        setBoundingBox(makeBoundingBox());
         reapplyPosition();
-        if (!level().isClientSide && !firstTick && !noPhysics && (newDimensions.width > oldDimensions.width || newDimensions.height > oldDimensions.height)) {
-            Vec3 vec3 = position().add(0.0, oldDimensions.height / 2.0, 0.0);
-            double wDiff = Math.max(0.0, newDimensions.width - oldDimensions.width) + 1.0E-6;
-            double hDiff = Math.max(0.0, newDimensions.height - oldDimensions.height) + 1.0E-6;
+        if (!level().isClientSide && !firstTick && !noPhysics && (newDimensions.width() > oldDimensions.width() || newDimensions.height() > oldDimensions.height())) {
+            Vec3 vec3 = position().add(0.0, oldDimensions.height() / 2.0, 0.0);
+            double wDiff = Math.max(0.0, newDimensions.width() - oldDimensions.width()) + 1.0E-6;
+            double hDiff = Math.max(0.0, newDimensions.height() - oldDimensions.height()) + 1.0E-6;
             VoxelShape voxelShape = Shapes.create(AABB.ofSize(vec3, wDiff, hDiff, wDiff));
             //Quite slow for very large mobs and borderline unusable if wDiff and hDiff are also very large (0 -> max)
-            var opt = level().findFreePosition(this, voxelShape, vec3, newDimensions.width, newDimensions.height, newDimensions.width);
+            var opt = level().findFreePosition(this, voxelShape, vec3, newDimensions.width(), newDimensions.height(), newDimensions.width());
             if (opt.isPresent()) {
-                setPos(opt.get().add(0.0, (-newDimensions.height) / 2.0, 0.0));
+                setPos(opt.get().add(0.0, (-newDimensions.height()) / 2.0, 0.0));
             } else {
                 //This should prevent mobs from phasing through blocks while growing up
-                dimensions = oldDimensions;
-                eyeHeight = getEyeHeight(pose, oldDimensions);
+                frozenDimensions = oldDimensions;
                 CompoundTag tag = new CompoundTag();
-                tag.putFloat("Width", dimensions.width);
-                tag.putFloat("Height", dimensions.height);
+                tag.putFloat("Width", oldDimensions.width());
+                tag.putFloat("Height", oldDimensions.height());
                 entityData.set(DIMENSION_VER, tag);
+                //Re-pin the private fields to the frozen size before rebuilding the box.
+                this.dimensions = oldDimensions;
+                this.eyeHeight = oldDimensions.eyeHeight();
+                setBoundingBox(makeBoundingBox());
                 reapplyPosition();
             }
         }
@@ -449,12 +471,29 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
     }
 
     @Override
-    public @NotNull EntityDimensions getDimensions(Pose poseIn) {
-        return getType().getDimensions().scale(getScale());
+    protected @NotNull EntityDimensions getDefaultDimensions(Pose poseIn) {
+        //1.21.1: getDimensions(Pose) is final in LivingEntity and wraps this hook as
+        //    getDefaultDimensions(pose).scale(getScale())
+        //Because Prehistoric overrides getScale() with our age-based growth scale, that wrapper ALREADY applies our
+        //scale exactly once. So getDefaultDimensions must return the UNSCALED base size. Returning
+        //getType().getDimensions().scale(getScale()) here scaled the bounding box by getScale() TWICE (≈ scale²),
+        //which made hitboxes and shadows huge while the GeckoLib-rendered model — scaled once — looked correct.
+        if (frozenDimensions != null) {
+            //frozenDimensions is a real (already-scaled) size we want to PIN while a growing mob lacks room. The
+            //wrapper will multiply it by the live getScale(), so pre-divide to keep the pinned size stable.
+            float scale = getScale();
+            return scale > 0 ? frozenDimensions.scale(1f / scale) : frozenDimensions;
+        }
+        return getType().getDimensions();
     }
 
     protected Pose getTargetPose() {
-        return isSleeping() ? Pose.SLEEPING : Pose.STANDING;
+        //1.21.1: do NOT use Pose.SLEEPING for sleeping dinos. The final LivingEntity.getDimensions short-circuits
+        //SLEEPING to the static SLEEPING_DIMENSIONS (0.2x0.2 — a tiny hitbox), and GeckoLib's GeoEntityRenderer
+        //applies vanilla's sleeping-in-bed rotation for that pose (tipping a bed-less dino "head to sky").
+        //Sleeping is driven entirely by isSleeping() (entity data) — texture, animation, AI, immobility — so the
+        //sleep animation still folds the dino onto the ground without the broken vanilla pose handling.
+        return Pose.STANDING;
     }
 
     public void updatePose() {
@@ -462,9 +501,9 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor levelIn, DifficultyInstance difficultyIn, MobSpawnType reason, @Nullable SpawnGroupData spawnDataIn, @Nullable CompoundTag dataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor levelIn, DifficultyInstance difficultyIn, MobSpawnType reason, @Nullable SpawnGroupData spawnDataIn) {
         //Skip AgeableMob#finalizeSpawn
-        getAttribute(Attributes.FOLLOW_RANGE).addPermanentModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, AttributeModifier.Operation.MULTIPLY_BASE));
+        getAttribute(Attributes.FOLLOW_RANGE).addPermanentModifier(new AttributeModifier(FossilMod.location("random_spawn_bonus"), this.random.nextGaussian() * 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         if (spawnDataIn instanceof PrehistoricGroupData prehistoricGroupData) {
             setAgeInDays(prehistoricGroupData.ageInDays());
         } else if (spawnDataIn == null) {
@@ -493,14 +532,9 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
                 break;
             }
         }
-        if (dataTag != null) {
-            for (VariantCondition.WithVariant<NbtCondition> pair : variantsByCondition(NbtCondition.class)) {
-                if (pair.condition().test(dataTag)) {
-                    setVariant(VariantRegistry.NBT, pair);
-                    break;
-                }
-            }
-        }
+        //TODO(Phase 5): finalizeSpawn dropped the trailing CompoundTag dataTag arg in 1.21. The NBT-condition variant
+        // selection that read that tag no longer has a spawn-data source. Re-wire NBT variants (e.g. via spawn-egg
+        // CustomData component) when the variant system is revisited.
         return spawnDataIn;
     }
 
@@ -521,7 +555,7 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
     @Override
     public void push(double x, double y, double z) {
         EntityDimensions dimensions = getDimensions(Pose.STANDING);
-        float max = Math.max(dimensions.width, dimensions.height);
+        float max = Math.max(dimensions.width(), dimensions.height());
         if (max < 3) {
             float mult = Mth.lerp((Math.max(max, 1) - 1) / 2f, 1, 0);
             super.push(x * mult, y, z * mult);
@@ -548,8 +582,10 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
     }
 
     @Override
-    public boolean canBeLeashed(Player player) {
-        return super.canBeLeashed(player) && isOwnedBy(player);
+    public boolean canBeLeashed() {
+        //1.21.1: canBeLeashed lost its Player arg, so we can no longer check the specific leashing player.
+        //Preserve the "only tamed dinos can be leashed" intent via isTame().
+        return super.canBeLeashed() && isTame();
     }
 
     @Nullable
@@ -557,25 +593,31 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
         return getControllingPassenger() instanceof Player player ? player : null;
     }
 
-    @Override
+    /**
+     * 1.21.1: Entity#getPassengersRidingOffset() was removed (passenger placement now goes through
+     * getPassengerAttachmentPoint / EntityAttachments). We keep this as a plain helper that our own
+     * positionRider uses; subclasses still override it to tweak the mount height.
+     */
     public double getPassengersRidingOffset() {
         return getBbHeight() * 0.85;
     }
 
     @Override
-    public void positionRider(Entity passenger, MoveFunction callback) {
+    protected void positionRider(Entity passenger, MoveFunction callback) {
         super.positionRider(passenger, callback);
         if (canBeControlledByRider() && passenger instanceof LivingEntity livingEntity) {
             yBodyRot = livingEntity.yHeadRot;
         }
+        //1.21.1: passenger.getMyRidingOffset() was removed; it was a small per-passenger vertical nudge (cosmetic).
+        // Use 0 here. If rider feet end up clipping for specific passengers, move this to getPassengerAttachmentPoint.
         getEntityHitboxData().getAnchorData().getAnchorPos("rider_pos").ifPresentOrElse(pos -> {
             if (passenger instanceof Player) {
-                callback.accept(passenger, pos.x, pos.y + passenger.getMyRidingOffset() - 0.2, pos.z);
+                callback.accept(passenger, pos.x, pos.y - 0.2, pos.z);
             } else {
-                callback.accept(passenger, pos.x, pos.y + passenger.getMyRidingOffset(), pos.z);
+                callback.accept(passenger, pos.x, pos.y, pos.z);
             }
         }, () -> {
-            callback.accept(passenger, getX(), getY() + getPassengersRidingOffset() + passenger.getMyRidingOffset(), getZ());
+            callback.accept(passenger, getX(), getY() + getPassengersRidingOffset(), getZ());
         });
     }
 
@@ -704,9 +746,12 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
     @Override
     public void setSprinting(boolean sprinting) {
         super.setSprinting(sprinting);
+        //1.21.1: attribute modifiers are keyed by ResourceLocation now (was UUID). The vanilla sprint speed
+        //modifier id is minecraft:sprinting. We strip it so our own speed handling stays authoritative.
         AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (attributeInstance.getModifier(UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D")) != null) {
-            attributeInstance.removeModifier(UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D"));
+        ResourceLocation sprintingId = ResourceLocation.withDefaultNamespace("sprinting");
+        if (attributeInstance.getModifier(sprintingId) != null) {
+            attributeInstance.removeModifier(sprintingId);
         }
     }
 
@@ -724,10 +769,10 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
         updateSwingTime();
         super.aiStep();
 
-        if (getRidingPlayer() != null) {
-            setMaxUpStep(1);
-        } else {
-            setMaxUpStep(0.6f);
+        //1.21.1: setMaxUpStep removed; step height is now the STEP_HEIGHT attribute.
+        AttributeInstance stepHeight = getAttribute(Attributes.STEP_HEIGHT);
+        if (stepHeight != null) {
+            stepHeight.setBaseValue(getRidingPlayer() != null ? 1.0 : 0.6);
         }
 
         if (!level().isClientSide) {
@@ -850,7 +895,7 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
     }
 
     @Override
-    public int getExperienceReward() {
+    protected int getBaseExperienceReward() {
         float base = 6 * getBbWidth() * (data().diet() == Diet.HERBIVORE ? 1 : 2)
                 * (aiTameType() == Taming.GEM ? 2 : 1)
                 * (aiAttackType() == Attacking.BASIC ? 1 : 1.25f);
@@ -1028,7 +1073,7 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
             Entity baby = info().entityType().create(level());
             if (baby instanceof Prehistoric prehistoricBaby) {
                 prehistoricBaby.finalizeSpawn((ServerLevelAccessor) level(), level().getCurrentDifficultyAt(blockPosition()),
-                        MobSpawnType.BREEDING, new Prehistoric.PrehistoricGroupData(0), null);
+                        MobSpawnType.BREEDING, new Prehistoric.PrehistoricGroupData(0));
                 prehistoricBaby.grow(0);
                 return prehistoricBaby;
             }
@@ -1059,7 +1104,8 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
                 ((DinosaurEgg) hatchling).setPrehistoricEntityInfo(info());
 
                 if (getOwner() instanceof ServerPlayer player) {
-                    Advancement adv = ((ServerLevel) level()).getServer().getAdvancements().getAdvancement(DinosaurEgg.GOLDEN_EGG_ADV);
+                    //1.21.1: ServerAdvancementManager#getAdvancement(rl) -> get(rl) returning AdvancementHolder.
+                    net.minecraft.advancements.AdvancementHolder adv = ((ServerLevel) level()).getServer().getAdvancements().get(DinosaurEgg.GOLDEN_EGG_ADV);
                     if (adv != null && player.getAdvancements().getOrStartProgress(adv).isDone()) {
                         ((DinosaurEgg) hatchling).setGoldenEgg(random.nextFloat() < 0.05);
                     }
@@ -1069,7 +1115,7 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
             hatchling.moveTo(getX(), getY(), getZ(), yBodyRot, 0);
             if (hatchling instanceof Prehistoric prehistoricHatchling) {
                 prehistoricHatchling.finalizeSpawn((ServerLevelAccessor) level(), level().getCurrentDifficultyAt(blockPosition()),
-                        MobSpawnType.BREEDING, new Prehistoric.PrehistoricGroupData(0), null);
+                        MobSpawnType.BREEDING, new Prehistoric.PrehistoricGroupData(0));
                 prehistoricHatchling.grow(0);
             }
             level().addFreshEntity(hatchling);
@@ -1191,7 +1237,8 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
         if (hurt) {
             if (getLastHurtByMob() instanceof Player player && getOwner() == player && moodSystem.getMoodFace() == PrehistoricMoodType.SAD) {
                 setOwnerUUID(null);
-                setTame(false);
+                setTame(false, true);
+                reassessTameGoals();
                 moodSystem.increaseMood(-15);
                 player.displayClientMessage(Component.translatable("entity.fossil.situation.betrayed", getName()), true);
             }
@@ -1206,7 +1253,10 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
         return hurt;
     }
 
-    @Override
+    /**
+     * 1.21.1: TamableAnimal#reassessTameGoals() was removed, so this is no longer an automatically-invoked override.
+     * We keep the behaviour and call it ourselves wherever the tame state changes (see hurt()).
+     */
     protected void reassessTameGoals() {
         if (!isTame()) {
             setCurrentOrder(OrderType.WANDER);
@@ -1421,7 +1471,7 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
             if (soundEvent != null) {
                 float volume = getSoundVolume();
                 double radius = volume > 1 ? (double) (16 * volume) : 16;
-                var packet = new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(soundEvent), getSoundSource(), getX(), getY(), getZ(), volume, getVoicePitch(), level().threadSafeRandom.nextLong());
+                var packet = new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(soundEvent), getSoundSource(), getX(), getY(), getZ(), volume, getVoicePitch(), level().getRandom().nextLong());
                 for (ServerPlayer player : ((ServerLevel) level()).getServer().getPlayerList().getPlayers()) {
                     if (player.isUnderWater() && player.level().dimension() == level().dimension()) {
                         double d = getX() - player.getX();
@@ -1517,11 +1567,11 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
     }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity serverEntity) {
         if (Platform.isFabric()) {
             synTime = level().getGameTime() + 20;
         }
-        return NetworkManager.createAddEntityPacket(this);
+        return NetworkManager.createAddEntityPacket(this, serverEntity);
     }
 
     public abstract PrehistoricEntityInfo info();

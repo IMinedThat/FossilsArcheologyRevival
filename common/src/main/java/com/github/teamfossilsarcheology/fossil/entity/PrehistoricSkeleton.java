@@ -36,8 +36,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
@@ -61,9 +61,9 @@ public class PrehistoricSkeleton extends Entity implements GeoEntity, EntitySpaw
     }
 
     @Override
-    protected void defineSynchedData() {
-        entityData.define(AGE, 0);
-        entityData.define(INFO_TYPE, TRICERATOPS.name());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(AGE, 0);
+        builder.define(INFO_TYPE, TRICERATOPS.name());
     }
 
     @Override
@@ -107,6 +107,7 @@ public class PrehistoricSkeleton extends Entity implements GeoEntity, EntitySpaw
 
     @Override
     public @NotNull EntityDimensions getDimensions(Pose poseIn) {
+        //PrehistoricSkeleton extends Entity (not LivingEntity), where getDimensions(Pose) is still overridable.
         return info().entityType().getDimensions().scale(getScale());
     }
 
@@ -269,8 +270,8 @@ public class PrehistoricSkeleton extends Entity implements GeoEntity, EntitySpaw
     }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkManager.createAddEntityPacket(this);
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity serverEntity) {
+        return NetworkManager.createAddEntityPacket(this, serverEntity);
     }
 
     @Override

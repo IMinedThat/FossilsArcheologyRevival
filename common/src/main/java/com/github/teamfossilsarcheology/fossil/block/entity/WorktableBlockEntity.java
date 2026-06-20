@@ -159,7 +159,7 @@ public class WorktableBlockEntity extends MachineContainerBlockEntity {
             ItemStack input = items.get(WorktableMenu.INPUT_SLOT_ID);
             if (items.get(WorktableMenu.OUTPUT_SLOT_ID).isEmpty()) {
                 items.set(WorktableMenu.OUTPUT_SLOT_ID, result.copy());
-                EnchantmentHelper.setEnchantments(EnchantmentHelper.getEnchantments(input), items.get(WorktableMenu.OUTPUT_SLOT_ID));
+                EnchantmentHelper.setEnchantments(items.get(WorktableMenu.OUTPUT_SLOT_ID), EnchantmentHelper.getEnchantmentsForCrafting(input));
             } else if (items.get(WorktableMenu.OUTPUT_SLOT_ID).getItem() == result.getItem()) {
                 items.get(WorktableMenu.OUTPUT_SLOT_ID).grow(result.getCount());
             }
@@ -190,6 +190,11 @@ public class WorktableBlockEntity extends MachineContainerBlockEntity {
     }
 
     @Override
+    protected void setItems(@NotNull NonNullList<ItemStack> items) {
+        this.items = items;
+    }
+
+    @Override
     protected @NotNull Component getDefaultName() {
         return Component.translatable("container.fossil.worktable");
     }
@@ -202,7 +207,7 @@ public class WorktableBlockEntity extends MachineContainerBlockEntity {
     @Override
     public void setItem(int slot, ItemStack stack) {
         ItemStack itemStack = items.get(slot);
-        boolean sameItem = (!stack.isEmpty() && ItemStack.isSameItem(stack, itemStack) && ItemStack.isSameItemSameTags(stack, itemStack));
+        boolean sameItem = (!stack.isEmpty() && ItemStack.isSameItem(stack, itemStack) && ItemStack.isSameItemSameComponents(stack, itemStack));
         items.set(slot, stack);
         if (stack.getCount() > getMaxStackSize()) {
             stack.setCount(getMaxStackSize());

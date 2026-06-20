@@ -6,7 +6,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -91,7 +91,7 @@ public class NavUtil {
             boolean anyWater = false;
             for (int y = minY; y != maxY; y += stepY) {
                 BlockState block = mob.level().getBlockState(pos.set(x, y, z));
-                if (block.isPathfindable(mob.level(), pos, type)) {
+                if (block.isPathfindable(type)) {
                     anyWater = true;
                     break;
                 }
@@ -101,30 +101,30 @@ public class NavUtil {
             }
             for (int y = minY; y != maxY; y += stepY) {
                 BlockState block = mob.level().getBlockState(pos.set(x, y, z));
-                if (!block.isPathfindable(mob.level(), pos, PathComputationType.WATER) && !block.isPathfindable(mob.level(), pos, PathComputationType.LAND)) {
+                if (!block.isPathfindable(PathComputationType.WATER) && !block.isPathfindable(PathComputationType.LAND)) {
                     return true;
                 }
             }
         } else {
             for (int y = minY; y != maxY; y += stepY) {
                 BlockState block = mob.level().getBlockState(pos.set(x, y, z));
-                if (!block.isPathfindable(mob.level(), pos, type)) {
+                if (!block.isPathfindable(type)) {
                     return true;
                 }
             }
         }
 
-        BlockPathTypes in = nodeEvaluator.getBlockPathType(mob.level(), x, minY, z);
+        PathType in = nodeEvaluator.getPathType(mob, new BlockPos(x, minY, z));
         float malus = mob.getPathfindingMalus(in);
         if (malus < 0.0F || malus >= 8.0F) {
             return true;
         }
         if (type == PathComputationType.LAND) {
-            BlockPathTypes below = nodeEvaluator.getBlockPathType(mob.level(), x, minY - 1, z);
-            if (below == BlockPathTypes.WATER || below == BlockPathTypes.LAVA || below == BlockPathTypes.OPEN) {
+            PathType below = nodeEvaluator.getPathType(mob, new BlockPos(x, minY - 1, z));
+            if (below == PathType.WATER || below == PathType.LAVA || below == PathType.OPEN) {
                 return true;
             }
-            return in == BlockPathTypes.DAMAGE_FIRE || in == BlockPathTypes.DANGER_FIRE || in == BlockPathTypes.DAMAGE_OTHER;
+            return in == PathType.DAMAGE_FIRE || in == PathType.DANGER_FIRE || in == PathType.DAMAGE_OTHER;
         }
         return false;
     }

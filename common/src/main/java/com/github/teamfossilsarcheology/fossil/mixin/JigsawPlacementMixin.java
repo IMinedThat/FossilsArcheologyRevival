@@ -16,8 +16,12 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.util.SequencedPriorityIterator;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pools.*;
+import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.phys.AABB;
@@ -28,11 +32,11 @@ import org.apache.commons.lang3.mutable.MutableObject;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 
@@ -54,7 +58,7 @@ public abstract class JigsawPlacementMixin {
     private ChunkGenerator chunkGenerator;
     @Final
     @Shadow
-    Deque<JigsawPlacement.PieceState> placing;
+    SequencedPriorityIterator<JigsawPlacement.PieceState> placing;
     @Final
     @Shadow
     private List<? super PoolElementStructurePiece> pieces;
@@ -63,13 +67,15 @@ public abstract class JigsawPlacementMixin {
     @Final
     private StructureTemplateManager structureTemplateManager;
 
-    @Shadow
-    private static ResourceKey<StructureTemplatePool> readPoolName(StructureTemplate.StructureBlockInfo structureBlockInfo) {
-        return null;
+    // 1.21: JigsawPlacement.readPoolName(StructureBlockInfo) was removed; the pool key is now read inline as
+    // poolAliasLookup.lookup(Pools.parseKey(nbt.getString("pool"))) so jigsaw pool aliases resolve correctly.
+    @Unique
+    private static ResourceKey<StructureTemplatePool> fossilArchaeology$readPoolKey(StructureTemplate.StructureBlockInfo structureBlockInfo, PoolAliasLookup poolAliasLookup) {
+        return poolAliasLookup.lookup(Pools.parseKey(structureBlockInfo.nbt().getString("pool")));
     }
 
     @Inject(method = "tryPlacingChildren", at = @At(value = "HEAD"), cancellable = true)
-    private void tryPlacingCustomStructures(PoolElementStructurePiece structurePiece, MutableObject<VoxelShape> mutableObject, int depth, boolean bl, LevelHeightAccessor levelHeightAccessor, RandomState randomState, CallbackInfo ci) {
+    private void tryPlacingCustomStructures(PoolElementStructurePiece structurePiece, MutableObject<VoxelShape> mutableObject, int depth, boolean bl, LevelHeightAccessor levelHeightAccessor, RandomState randomState, PoolAliasLookup poolAliasLookup, LiquidSettings liquidSettings, CallbackInfo ci) {
         //This is a copy of the base method that allows us to place some of our structures
         String name = structurePiece.getElement().toString();
         boolean isTop = name.contains("house_taiga_top") || name.contains("house_plains_top") || name.contains("tent_option");
@@ -92,7 +98,7 @@ public abstract class JigsawPlacementMixin {
                 BlockPos expectedJigsawPosition = baseJigsawPosition.relative(baseJigsawDirection);
                 int k = baseJigsawPosition.getY() - baseMinY;
                 int l = -1;
-                ResourceKey<StructureTemplatePool> baseTargetKey = readPoolName(baseStructureJigSaw);
+                ResourceKey<StructureTemplatePool> baseTargetKey = fossilArchaeology$readPoolKey(baseStructureJigSaw, poolAliasLookup);
                 Optional<? extends Holder<StructureTemplatePool>> baseTargetPool = pools.getHolder(baseTargetKey);
                 if (baseTargetPool.isEmpty()) {
                     continue;
@@ -119,6 +125,8 @@ public abstract class JigsawPlacementMixin {
                     list.addAll(baseTarget.value().getShuffledTemplates(random));
                 }
                 list.addAll(baseFallback.value().getShuffledTemplates(random));
+                // 1.21: placing is a SequencedPriorityIterator; children are enqueued with the jigsaw block's placement_priority.
+                int placementPriority = baseStructureJigSaw.nbt() == null ? 0 : baseStructureJigSaw.nbt().getInt("placement_priority");
                 for (StructurePoolElement targetElement : list) {
                     if (targetElement == EmptyPoolElement.INSTANCE) {
                         break;
@@ -130,7 +138,7 @@ public abstract class JigsawPlacementMixin {
                             if (!boundingBox2.isInside(structureBlockInfo.pos().relative(JigsawBlock.getFrontFacing(structureBlockInfo.state())))) {
                                 return 0;
                             }
-                            ResourceKey<StructureTemplatePool> resourceKey = readPoolName(structureBlockInfo);
+                            ResourceKey<StructureTemplatePool> resourceKey = fossilArchaeology$readPoolKey(structureBlockInfo, poolAliasLookup);
                             Optional<Holder.Reference<StructureTemplatePool>> optional = pools.getHolder(resourceKey);
                             Optional<Holder<StructureTemplatePool>> optional2 = optional.map(argx -> argx.value().getFallback());
                             int a = optional.map(structureTemplatePool -> structureTemplatePool.value().getMaxSize(structureTemplateManager)).orElse(0);
@@ -174,7 +182,7 @@ public abstract class JigsawPlacementMixin {
                             s = structurePiece.getGroundLevelDelta();
                             int t = targetIsRigid ? s - p : targetElement.getGroundLevelDelta();
                             PoolElementStructurePiece targetStructurePiece = new PoolElementStructurePiece(
-                                    structureTemplateManager, targetElement, blockPos6, t, targetElementRotation, boundingBox4);
+                                    structureTemplateManager, targetElement, blockPos6, t, targetElementRotation, boundingBox4, liquidSettings);
                             if (baseIsRigid) {
                                 u = baseMinY + k;
                             } else if (targetIsRigid) {
@@ -190,7 +198,7 @@ public abstract class JigsawPlacementMixin {
                             pieces.add(targetStructurePiece);
                             //Always place basement even if limit is reached
                             if (!shouldSkip && depth + 1 > this.maxDepth) continue block0;
-                            placing.addLast(new JigsawPlacement.PieceState(targetStructurePiece, mutableObject3, depth + 1));
+                            placing.add(new JigsawPlacement.PieceState(targetStructurePiece, mutableObject3, depth + 1), placementPriority);
                             continue block0;
                         }
                     }

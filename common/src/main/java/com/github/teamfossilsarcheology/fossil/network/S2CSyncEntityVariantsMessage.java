@@ -2,7 +2,6 @@ package com.github.teamfossilsarcheology.fossil.network;
 
 import com.github.teamfossilsarcheology.fossil.entity.variant.EntityVariantLoader;
 import com.github.teamfossilsarcheology.fossil.entity.variant.Variant;
-import dev.architectury.networking.NetworkChannel;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.utils.Env;
 import net.minecraft.network.FriendlyByteBuf;
@@ -34,7 +33,7 @@ public class S2CSyncEntityVariantsMessage {
         contextSupplier.get().queue(() -> EntityVariantLoader.INSTANCE.replaceVariants(data));
     }
 
-    public static void register(NetworkChannel channel) {
+    public static void register(FossilNetworkChannel channel) {
         channel.register(S2CSyncEntityVariantsMessage.class, S2CSyncEntityVariantsMessage::write, S2CSyncEntityVariantsMessage::new, S2CSyncEntityVariantsMessage::apply);
     }
 }

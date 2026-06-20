@@ -41,10 +41,10 @@ public class Gallimimus extends PrehistoricFlocking {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (getRidingPlayer() != null) {
-            setMaxUpStep(2);
-        } else {
-            setMaxUpStep(0.6f);
+        //1.21.1: setMaxUpStep removed; step height is the STEP_HEIGHT attribute now.
+        var stepHeight = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT);
+        if (stepHeight != null) {
+            stepHeight.setBaseValue(getRidingPlayer() != null ? 2 : 0.6f);
         }
     }
 

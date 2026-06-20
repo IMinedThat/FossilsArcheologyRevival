@@ -7,6 +7,7 @@ import net.minecraft.world.item.AirItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -21,6 +22,11 @@ import org.jetbrains.annotations.Nullable;
 public class FakeObsidian extends BaseEntityBlock {
     public FakeObsidian(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.BaseEntityBlock> codec() {
+        return com.mojang.serialization.MapCodec.unit(this);
     }
 
     @Override
@@ -50,7 +56,7 @@ public class FakeObsidian extends BaseEntityBlock {
     }
 
     @Override
-    public @NotNull ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public @NotNull ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return Blocks.OBSIDIAN.getCloneItemStack(level, pos, state);
     }
 }

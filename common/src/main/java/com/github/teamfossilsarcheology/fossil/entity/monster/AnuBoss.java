@@ -44,7 +44,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -75,9 +75,9 @@ public class AnuBoss extends PathfinderMob implements RangedAttackMob {
         super(entityType, level);
         moveControl = new AnuMoveControl(this);
         xpReward = 50;
-        setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 4);
-        setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, 0);
-        setPathfindingMalus(BlockPathTypes.LAVA, 4);
+        setPathfindingMalus(PathType.DANGER_FIRE, 4);
+        setPathfindingMalus(PathType.DAMAGE_FIRE, 0);
+        setPathfindingMalus(PathType.LAVA, 4);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -89,10 +89,10 @@ public class AnuBoss extends PathfinderMob implements RangedAttackMob {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(DATA_PHASE, AnuPhase.MELEE.ordinal());
-        entityData.define(WEAK, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_PHASE, AnuPhase.MELEE.ordinal());
+        builder.define(WEAK, false);
     }
 
     @Override
@@ -113,7 +113,7 @@ public class AnuBoss extends PathfinderMob implements RangedAttackMob {
     }
 
     @Override
-    public boolean canChangeDimensions() {
+    public boolean canChangeDimensions(Level oldLevel, Level newLevel) {
         return false;
     }
 
@@ -198,7 +198,7 @@ public class AnuBoss extends PathfinderMob implements RangedAttackMob {
 
     private void removeBarriers() {
         if (!level().isClientSide && level().dimension() == ModDimensions.ANU_LAIR) {
-            AnuLair anuLair = ((ServerLevel) level()).getDataStorage().get(AnuLair::load, "anu_lair");
+            AnuLair anuLair = ((ServerLevel) level()).getDataStorage().get(AnuLair.factory(), "anu_lair");
             if (anuLair != null) {
                 for (BlockPos barrierPosition : anuLair.barrierPositions) {
                     if (level().getBlockEntity(barrierPosition) instanceof AnuBarrierBlockEntity blockEntity) {
@@ -234,8 +234,8 @@ public class AnuBoss extends PathfinderMob implements RangedAttackMob {
     }
 
     @Override
-    protected void dropCustomDeathLoot(DamageSource damageSource, int looting, boolean hitByPlayer) {
-        super.dropCustomDeathLoot(damageSource, looting, hitByPlayer);
+    protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean hitByPlayer) {
+        super.dropCustomDeathLoot(serverLevel, damageSource, hitByPlayer);
         ItemEntity itemEntity = spawnAtLocation(ModItems.ANCIENT_KEY.get());
         if (itemEntity != null) {
             itemEntity.setExtendedLifetime();
@@ -268,7 +268,7 @@ public class AnuBoss extends PathfinderMob implements RangedAttackMob {
         double y = target.getBoundingBox().minY - (getY() + (getBbHeight() / 2));
         double z = target.getZ() - getZ();
         playSound(SoundEvents.GHAST_SHOOT, 1, 1);
-        LargeFireball largeFireball = new LargeFireball(level(), this, x, y, z, 2);
+        LargeFireball largeFireball = new LargeFireball(level(), this, new Vec3(x, y, z), 2);
         largeFireball.setPos(getX() + x * 0.1, getY() + (getBbHeight() / 2) + 0.5, getZ() + z * 0.1);
         level().addFreshEntity(largeFireball);
     }
@@ -297,10 +297,10 @@ public class AnuBoss extends PathfinderMob implements RangedAttackMob {
 
     @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData) {
         populateDefaultEquipmentSlots(level.getRandom(), difficulty);
         spawnPosition = position();
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, reason, spawnData);
     }
 
     @Override
@@ -361,7 +361,12 @@ public class AnuBoss extends PathfinderMob implements RangedAttackMob {
             return anuLair;
         }
 
-        public static AnuLair load(CompoundTag compoundTag) {
+        //1.21.1: SavedData factory wires the no-arg constructor + (CompoundTag, Provider) deserializer.
+        public static net.minecraft.world.level.saveddata.SavedData.Factory<AnuLair> factory() {
+            return new net.minecraft.world.level.saveddata.SavedData.Factory<AnuLair>(AnuLair::new, AnuLair::load, (net.minecraft.util.datafix.DataFixTypes) null);
+        }
+
+        public static AnuLair load(CompoundTag compoundTag, net.minecraft.core.HolderLookup.Provider provider) {
             AnuLair anuLair = new AnuLair();
             anuLair.anuKilled = compoundTag.getBoolean("AnuKilled");
             ListTag barriers = compoundTag.getList("Barriers", Tag.TAG_COMPOUND);
@@ -374,7 +379,7 @@ public class AnuBoss extends PathfinderMob implements RangedAttackMob {
         }
 
         @Override
-        public @NotNull CompoundTag save(CompoundTag compoundTag) {
+        public @NotNull CompoundTag save(CompoundTag compoundTag, net.minecraft.core.HolderLookup.Provider provider) {
             compoundTag.putBoolean("AnuKilled", anuKilled);
             ListTag barriers = new ListTag();
             for (BlockPos blockPos : barrierPositions) {

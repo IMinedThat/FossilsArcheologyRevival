@@ -5,9 +5,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.AbstractGlassBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
-public class ClearGlassBlock extends AbstractGlassBlock {
+public class ClearGlassBlock extends TransparentBlock {
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
     public static final BooleanProperty EAST = BlockStateProperties.EAST;
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
@@ -30,6 +30,11 @@ public class ClearGlassBlock extends AbstractGlassBlock {
         super(properties);
         registerDefaultState(getStateDefinition().any().setValue(NORTH, false).setValue(EAST, false)
                 .setValue(SOUTH, false).setValue(WEST, false).setValue(UP, false).setValue(DOWN, false));
+    }
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends TransparentBlock> codec() {
+        return com.mojang.serialization.MapCodec.unit(this);
     }
 
 

@@ -41,11 +41,11 @@ public class Dilophosaurus extends Prehistoric {
     }
 
     @Override
-    public @NotNull EntityDimensions getDimensions(Pose poseIn) {
+    protected @NotNull EntityDimensions getDefaultDimensions(Pose poseIn) {
         if (poseIn == Pose.SLEEPING) {
-            return super.getDimensions(poseIn).scale(1, 0.5f);
+            return super.getDefaultDimensions(poseIn).scale(1, 0.5f);
         }
-        return super.getDimensions(poseIn);
+        return super.getDefaultDimensions(poseIn);
     }
 
     @Override

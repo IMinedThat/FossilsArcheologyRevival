@@ -60,10 +60,8 @@ public class Quagga extends AbstractChestedHorse {
         return child;
     }
 
-    @Override
-    public double getPassengersRidingOffset() {
-        return super.getPassengersRidingOffset() + 0.25;
-    }
+    //1.21.1: getPassengersRidingOffset() removed; passenger seat height now comes from EntityAttachments
+    //(EntityType.Builder#passengerAttachment). TODO(Phase 5): re-apply the +0.25 seat offset there if riders sit low.
 
     @Nullable
     @Override

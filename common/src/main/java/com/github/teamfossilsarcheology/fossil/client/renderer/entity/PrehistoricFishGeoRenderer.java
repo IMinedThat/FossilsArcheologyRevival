@@ -18,9 +18,11 @@ public class PrehistoricFishGeoRenderer<T extends PrehistoricFish> extends GeoEn
     }
 
     @Override
-    public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        withScale(animatable.getScale());
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+    public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
+        //1.21.1: GeckoLib 4.7.7 applies entity.getScale() to the PoseStack itself (see PrehistoricGeoRenderer note),
+        //so we no longer call withScale here. Fish don't override Entity.getScale() (it returns 1.0), so this was
+        //already a no-op for them — dropped for consistency with the dino renderer.
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }
 
     @Override

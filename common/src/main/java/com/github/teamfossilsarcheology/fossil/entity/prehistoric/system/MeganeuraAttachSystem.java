@@ -236,7 +236,8 @@ public class MeganeuraAttachSystem extends AISystem {
         setAttached(tag.getBoolean("Attached"));
         setAttachmentPos(new Vec3(tag.getDouble("AttachX"), tag.getDouble("AttachY"), tag.getDouble("AttachZ")));
         if (tag.contains("AttachPos")) {
-            targetBlockPos = NbtUtils.readBlockPos(tag.getCompound("AttachPos"));
+            //1.21.1: NbtUtils.readBlockPos now takes (tag, key) and returns Optional<BlockPos>.
+            targetBlockPos = NbtUtils.readBlockPos(tag, "AttachPos").orElse(null);
         }
     }
 }

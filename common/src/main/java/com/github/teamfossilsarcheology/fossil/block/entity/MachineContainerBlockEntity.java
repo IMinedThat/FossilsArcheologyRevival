@@ -1,6 +1,7 @@
 package com.github.teamfossilsarcheology.fossil.block.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.Container;
@@ -27,9 +28,9 @@ public abstract class MachineContainerBlockEntity extends BaseContainerBlockEnti
     public abstract ContainerData getDataAccess();
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
-        ContainerHelper.loadAllItems(tag, getItems());
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        ContainerHelper.loadAllItems(tag, getItems(), registries);
         this.litTime = tag.getShort("LitTime");
         this.litDuration = tag.getShort("LitDuration");
         this.cookingProgress = tag.getShort("CookingProgress");
@@ -37,19 +38,20 @@ public abstract class MachineContainerBlockEntity extends BaseContainerBlockEnti
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putShort("LitTime", (short) litTime);
         tag.putShort("LitDuration", (short) litDuration);
         tag.putShort("CookingProgress", (short) cookingProgress);
         tag.putShort("CookingTotalTime", (short) cookingTotalTime);
-        ContainerHelper.saveAllItems(tag, getItems());
+        ContainerHelper.saveAllItems(tag, getItems(), registries);
     }
 
     protected abstract boolean canProcess();
 
     protected abstract void createItem();
 
+    @Override
     protected abstract @NotNull NonNullList<ItemStack> getItems();
 
     @Override

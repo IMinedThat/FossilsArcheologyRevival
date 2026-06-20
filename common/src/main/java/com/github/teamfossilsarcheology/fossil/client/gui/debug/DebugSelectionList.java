@@ -15,16 +15,41 @@ public class DebugSelectionList<E extends ContainerObjectSelectionList.Entry<E>>
     protected final List<Renderable> renderables = new ArrayList<>();
     protected final List<GuiEventListener> listeners = new ArrayList<>();
     protected final int rowWidth;
+    // In 1.21 AbstractSelectionList no longer exposes x0/x1/y0 fields; we keep our own
+    // geometry source-of-truth and wire it into the widget position below.
+    protected int x0;
+    protected int x1;
+    protected int y0;
     private GuiEventListener focused;
 
     public DebugSelectionList(Minecraft minecraft, int rowWidth, int width, int height, int y0, int y1, int itemHeight) {
-        super(minecraft, width, height, y0, y1, itemHeight);
+        // 1.21 ctor is (Minecraft, width, height, y, itemHeight)
+        super(minecraft, width, height, y0, itemHeight);
         this.rowWidth = rowWidth;
+        this.y0 = y0;
+        setY(y0);
     }
 
     @Override
     public int getRowWidth() {
         return rowWidth;
+    }
+
+    @Override
+    public int getRowLeft() {
+        return getEntryLeftPos();
+    }
+
+    /**
+     * Left position used for entry rendering and mouse picking. Subclasses override to offset.
+     */
+    protected int getEntryLeftPos() {
+        return x0;
+    }
+
+    @Override
+    protected int getScrollbarPosition() {
+        return x0 + rowWidth + 6;
     }
 
     @Override
@@ -59,8 +84,8 @@ public class DebugSelectionList<E extends ContainerObjectSelectionList.Entry<E>>
     }
 
     @Override
-    protected void renderList(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderList(guiGraphics, mouseX, mouseY, partialTick);
+    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
         renderables.forEach(renderable -> renderable.render(guiGraphics, mouseX, mouseY, partialTick));
     }
 

@@ -44,7 +44,16 @@ public class ModVillagers {
         Registry<PoiType> registry = BuiltInRegistries.POINT_OF_INTEREST_TYPE;
         PoiType type = supplier.get();
         registry.getResourceKey(type).ifPresentOrElse(poiTypeResourceKey -> {
-            PoiTypes.registerBlockStates(registry.getHolderOrThrow(poiTypeResourceKey), type.matchingStates());
+            // NeoForge auto-registers a PoiType's block states into PoiTypes.TYPE_BY_STATE via a registry
+            // add-callback the moment the type is registered, so a manual call here would be a duplicate and
+            // throw "defined in more than one PoI type". Only register the states the platform left unmapped
+            // (e.g. on Fabric/Forge, where there is no such callback).
+            Set<BlockState> unregistered = type.matchingStates().stream()
+                    .filter(state -> !PoiTypes.hasPoi(state))
+                    .collect(java.util.stream.Collectors.toSet());
+            if (!unregistered.isEmpty()) {
+                PoiTypes.registerBlockStates(registry.getHolderOrThrow(poiTypeResourceKey), unregistered);
+            }
         }, () -> FossilMod.LOGGER.error("Failed to register point of interest: {}", supplier.getId()));
     }
 

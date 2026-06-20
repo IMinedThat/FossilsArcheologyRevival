@@ -61,20 +61,19 @@ public class SkeletonEditTab extends DebugTab<PrehistoricSkeleton> {
     private class ModelsList extends ContainerObjectSelectionList<ModelsList.ModelEntry> {
 
         public ModelsList() {
-            super(SkeletonEditTab.this.minecraft, 200, SkeletonEditTab.this.height, 60, SkeletonEditTab.this.height, 25);
+            // 1.21: ctor is (Minecraft, width, height, y, itemHeight); the old (y0, y1) pair and the
+            // setRenderBackground/setRenderTopAndBottom toggles and x0/x1 fields are gone. Position via setX().
+            super(SkeletonEditTab.this.minecraft, 200, SkeletonEditTab.this.height - 60, 60, 25);
             List<String> sortedModels = PrehistoricEntityInfo.entitiesWithSkeleton(TimePeriod.values()).stream().map(Enum::name).toList();
             for (String typeName : sortedModels) {
                 addEntry(new ModelEntry(typeName));
             }
-            setRenderBackground(false);
-            setRenderTopAndBottom(false);
-            x0 = (SkeletonEditTab.this.width - SkeletonEditTab.this.width / 4);
-            x1 = x0 + width;
+            setX(SkeletonEditTab.this.width - SkeletonEditTab.this.width / 4);
         }
 
         @Override
         protected int getScrollbarPosition() {
-            return x0 + width - 6;
+            return getX() + getWidth() - 6;
         }
 
         private class ModelEntry extends ContainerObjectSelectionList.Entry<ModelEntry> {

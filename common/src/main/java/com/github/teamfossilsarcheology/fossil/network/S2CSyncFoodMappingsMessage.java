@@ -2,7 +2,6 @@ package com.github.teamfossilsarcheology.fossil.network;
 
 import com.github.teamfossilsarcheology.fossil.food.FoodMappingsManager;
 import com.github.teamfossilsarcheology.fossil.food.FoodType;
-import dev.architectury.networking.NetworkChannel;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.utils.Env;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -52,7 +51,7 @@ public class S2CSyncFoodMappingsMessage {
         contextSupplier.get().queue(() -> FoodMappingsManager.INSTANCE.replaceValues(blockValues, itemValues, entityValues, entities));
     }
 
-    public static void register(NetworkChannel channel) {
+    public static void register(FossilNetworkChannel channel) {
         channel.register(S2CSyncFoodMappingsMessage.class, S2CSyncFoodMappingsMessage::write, S2CSyncFoodMappingsMessage::new, S2CSyncFoodMappingsMessage::apply);
     }
 }

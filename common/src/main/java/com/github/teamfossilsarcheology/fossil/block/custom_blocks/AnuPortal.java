@@ -4,12 +4,14 @@ import com.github.teamfossilsarcheology.fossil.world.dimension.ModDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,17 +24,21 @@ public class AnuPortal extends Block {
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!entity.isPassenger() && !entity.isVehicle() && entity.canChangeDimensions()) {
+        Level entityLevel = entity.level();
+        MinecraftServer server = entityLevel.getServer();
+        if (server == null) {
+            return;
+        }
+        ServerLevel anuLair = server.getLevel(ModDimensions.ANU_LAIR);
+        if (anuLair == null) {
+            return;
+        }
+        if (!entity.isPassenger() && !entity.isVehicle() && entity.canChangeDimensions(entityLevel, anuLair)) {
             if (entity.isOnPortalCooldown()) {
                 entity.setPortalCooldown();
                 return;
             }
-            if (!entity.level().isClientSide && !pos.equals(entity.portalEntrancePos)) {
-                entity.portalEntrancePos = pos.immutable();
-            }
-            Level entityLevel = entity.level();
-            MinecraftServer server = entityLevel.getServer();
-            if (server != null) {
+            if (!entityLevel.isClientSide) {
                 entity.setPortalCooldown();
                 ModDimensions.teleportToAnuLair(server, entity);
             }
@@ -64,7 +70,7 @@ public class AnuPortal extends Block {
     }
 
     @Override
-    public @NotNull ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public @NotNull ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return ItemStack.EMPTY;
     }
 }

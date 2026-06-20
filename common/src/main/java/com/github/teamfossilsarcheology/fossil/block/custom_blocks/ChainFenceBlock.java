@@ -26,6 +26,11 @@ public class ChainFenceBlock extends CrossCollisionBlock {
     }
 
     @Override
+    protected com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.CrossCollisionBlock> codec() {
+        return com.mojang.serialization.MapCodec.unit(this);
+    }
+
+    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockGetter blockGetter = context.getLevel();
         BlockPos blockPos = context.getClickedPos();

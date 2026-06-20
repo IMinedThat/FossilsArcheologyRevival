@@ -10,7 +10,6 @@ import com.github.teamfossilsarcheology.fossil.sounds.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
@@ -34,10 +33,7 @@ public class Megalograptus extends PrehistoricSwimmingBucketable {
         return PrehistoricEntityInfo.MEGALOGRAPTUS;
     }
 
-    @Override
-    public @NotNull MobType getMobType() {
-        return MobType.ARTHROPOD;
-    }
+    // PORT TODO (Phase 4): vanilla MobType removed in 1.21.1; add to minecraft:arthropod entity_type tag.
 
     @Override
     public Item getOrderItem() {

@@ -11,6 +11,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
@@ -103,7 +104,7 @@ public class AnalyzerBlockEntity extends EnergyContainerBlockEntity {
     }
 
     private boolean isAnalyzable(ItemStack itemStack) {
-        return ModRecipes.getAnalyzerRecipeForItem(new SimpleContainer(itemStack), level) != null;
+        return ModRecipes.getAnalyzerRecipeForItem(new SingleRecipeInput(itemStack), level) != null;
     }
 
     @Override
@@ -132,11 +133,11 @@ public class AnalyzerBlockEntity extends EnergyContainerBlockEntity {
     protected void createItem() {
         if (canProcess()) {
             ItemStack input = items.get(rawIndex);
-            AnalyzerRecipe recipe = ModRecipes.getAnalyzerRecipeForItem(new SimpleContainer(input), level);
+            AnalyzerRecipe recipe = ModRecipes.getAnalyzerRecipeForItem(new SingleRecipeInput(input), level);
             if (recipe == null) {
                 return;
             }
-            ItemStack output = recipe.assemble(this, level.registryAccess()).copy();
+            ItemStack output = recipe.getWeightedResult(level.random);
             if (output.getCount() > 1) {
                 output.setCount(1 + level.random.nextInt(output.getCount() - 1));
             }
@@ -164,6 +165,11 @@ public class AnalyzerBlockEntity extends EnergyContainerBlockEntity {
     @Override
     public @NotNull NonNullList<ItemStack> getItems() {
         return items;
+    }
+
+    @Override
+    protected void setItems(@NotNull NonNullList<ItemStack> items) {
+        this.items = items;
     }
 
     @Override

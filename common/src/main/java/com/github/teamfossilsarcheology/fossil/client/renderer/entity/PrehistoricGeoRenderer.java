@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.core.object.Color;
+import software.bernie.geckolib.util.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 import java.util.function.Function;
@@ -32,9 +32,12 @@ public class PrehistoricGeoRenderer<T extends Prehistoric> extends GeoEntityRend
     }
 
     @Override
-    public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        withScale(animatable.getScale());
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+    public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int renderColor) {
+        //1.21.1: do NOT call withScale(animatable.getScale()) here. Prehistoric.getScale() overrides vanilla
+        //Entity.getScale() (a method that didn't exist in 1.20.1), and GeckoLib 4.7.7's actuallyRender now applies
+        //entity.getScale() to the PoseStack automatically. Applying it again via withScale double-scaled every dino
+        //(an adult ≈ scale² ≈ 6×). The single application by GeckoLib matches the 1.20.1 render size.
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColor);
     }
 
     @Override

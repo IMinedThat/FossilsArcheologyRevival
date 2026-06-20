@@ -88,7 +88,7 @@ public abstract class Instruction {
         }
 
         protected static Instruction decodeTag(CompoundTag tag) {
-            return new TeleportTo(NbtUtils.readBlockPos(tag.getCompound("Target")), tag.getInt("Rotation"));
+            return new TeleportTo(NbtUtils.readBlockPos(tag, "Target").orElse(BlockPos.ZERO), tag.getInt("Rotation"));
         }
 
         @Override
@@ -121,7 +121,7 @@ public abstract class Instruction {
         }
 
         protected static Instruction decodeTag(CompoundTag tag) {
-            return new AttachTo(NbtUtils.readBlockPos(tag.getCompound("Target")), Direction.values()[tag.getInt("Direction")], new Vec3(tag.getDouble("LocationX"), tag.getDouble("LocationY"), tag.getDouble("LocationZ")));
+            return new AttachTo(NbtUtils.readBlockPos(tag, "Target").orElse(BlockPos.ZERO), Direction.values()[tag.getInt("Direction")], new Vec3(tag.getDouble("LocationX"), tag.getDouble("LocationY"), tag.getDouble("LocationZ")));
         }
 
         @Override
@@ -146,7 +146,7 @@ public abstract class Instruction {
         }
 
         protected static Instruction decodeTag(CompoundTag tag) {
-            return new MoveTo(NbtUtils.readBlockPos(tag.getCompound("Target")));
+            return new MoveTo(NbtUtils.readBlockPos(tag, "Target").orElse(BlockPos.ZERO));
         }
 
         @Override
@@ -171,7 +171,7 @@ public abstract class Instruction {
         }
 
         protected static Instruction decodeTag(CompoundTag tag) {
-            return new FlyTo(NbtUtils.readBlockPos(tag.getCompound("Target")));
+            return new FlyTo(NbtUtils.readBlockPos(tag, "Target").orElse(BlockPos.ZERO));
         }
 
         @Override
@@ -196,7 +196,7 @@ public abstract class Instruction {
         }
 
         protected static Instruction decodeTag(CompoundTag tag) {
-            return new FlyLand(NbtUtils.readBlockPos(tag.getCompound("Target")));
+            return new FlyLand(NbtUtils.readBlockPos(tag, "Target").orElse(BlockPos.ZERO));
         }
 
         @Override

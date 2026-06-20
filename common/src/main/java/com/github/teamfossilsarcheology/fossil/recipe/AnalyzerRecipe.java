@@ -14,8 +14,8 @@ import java.util.TreeMap;
 
 public class AnalyzerRecipe extends MultiOutputAndSlotsRecipe {
 
-    public AnalyzerRecipe(ResourceLocation resourceLocation, Ingredient input, NavigableMap<Double, ItemStack> weightedOutputs) {
-        super(resourceLocation, input, weightedOutputs);
+    public AnalyzerRecipe(Ingredient input, NavigableMap<Double, ItemStack> weightedOutputs) {
+        super(input, weightedOutputs);
     }
 
     @Override
@@ -60,7 +60,7 @@ public class AnalyzerRecipe extends MultiOutputAndSlotsRecipe {
         }
 
         public AnalyzerRecipe build() {
-            return new AnalyzerRecipe(FossilMod.location(item.toString()), Ingredient.of(item), map);
+            return new AnalyzerRecipe(Ingredient.of(item), map);
         }
     }
 }

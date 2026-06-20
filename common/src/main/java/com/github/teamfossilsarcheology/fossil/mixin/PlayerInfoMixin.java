@@ -3,6 +3,7 @@ package com.github.teamfossilsarcheology.fossil.mixin;
 import com.github.teamfossilsarcheology.fossil.client.FAPlayerCapes;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,21 +22,22 @@ public class PlayerInfoMixin {
     @Final
     private GameProfile profile;
 
-    @Inject(method = "getCapeLocation", at = @At("RETURN"), cancellable = true)
-    private void fossilsArcheologyRevival$getCape(CallbackInfoReturnable<ResourceLocation> cir) {
+    // 1.21: PlayerInfo dropped getCapeLocation()/getElytraLocation(). Cape and elytra textures now live
+    // on the PlayerSkin record returned by getSkin(), so we substitute a copy with our custom textures.
+    @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
+    private void fossilsArcheologyRevival$overrideCape(CallbackInfoReturnable<PlayerSkin> cir) {
+        ResourceLocation cape = null;
+        ResourceLocation elytra = null;
         if (fossilsArcheologyRevival$hasDevCape(profile.getId())) {
-            cir.setReturnValue(FAPlayerCapes.DEVELOPER_CAPE_TEXTURE);
+            cape = FAPlayerCapes.DEVELOPER_CAPE_TEXTURE;
+            elytra = FAPlayerCapes.DEVELOPER_ELYTRA_TEXTURE;
         } else if (fossilsArcheologyRevival$hasContributorCape(profile.getId())) {
-            cir.setReturnValue(FAPlayerCapes.CONTRIBUTOR_CAPE_TEXTURE);
+            cape = FAPlayerCapes.CONTRIBUTOR_CAPE_TEXTURE;
+            elytra = FAPlayerCapes.CONTRIBUTOR_ELYTRA_TEXTURE;
         }
-    }
-
-    @Inject(method = "getElytraLocation", at = @At("RETURN"), cancellable = true)
-    private void fossilsArcheologyRevival$getElytra(CallbackInfoReturnable<ResourceLocation> cir) {
-        if (fossilsArcheologyRevival$hasDevCape(profile.getId())) {
-            cir.setReturnValue(FAPlayerCapes.DEVELOPER_ELYTRA_TEXTURE);
-        } else if (fossilsArcheologyRevival$hasContributorCape(profile.getId())) {
-            cir.setReturnValue(FAPlayerCapes.CONTRIBUTOR_ELYTRA_TEXTURE);
+        if (cape != null) {
+            PlayerSkin original = cir.getReturnValue();
+            cir.setReturnValue(new PlayerSkin(original.texture(), original.textureUrl(), cape, elytra, original.model(), original.secure()));
         }
     }
 

@@ -29,13 +29,18 @@ public class Javelin extends AbstractArrow {
     }
 
     public Javelin(Level level, LivingEntity shooter, Tier tier, boolean ancient, int itemDamage) {
-        super(ModEntities.JAVELIN.get(), shooter, level);
+        //1.21.1: AbstractArrow ctor gained (ItemStack pickupItemStack, ItemStack firedFromWeapon). Pickup stack is
+        //derived from the ctor params (instance fields aren't set yet). firedFromWeapon must be null (NOT
+        //ItemStack.EMPTY) — the ctor throws IllegalArgumentException("Invalid weapon firing an arrow") on an empty-but-
+        //non-null weapon. The javelin isn't "fired from" a held weapon in the vanilla sense, so null = no weapon.
+        super(ModEntities.JAVELIN.get(), shooter, level, createPickupItem(tier, ancient, itemDamage), null);
         this.itemDamage = itemDamage;
         if (tier instanceof Tiers tiers) {
             setTier(tiers);
         }
         entityData.set(ANCIENT, ancient);
-        setPierceLevel((byte) 16);
+        //TODO(Phase 5): setPierceLevel(byte) was removed from AbstractArrow (pierce now derives from the weapon's
+        //Piercing enchantment). The javelin no longer pierces 16 entities; re-add via entity data or a weapon item if needed.
         setBaseDamage(getDamage(tier, ancient));
     }
 
@@ -65,16 +70,16 @@ public class Javelin extends AbstractArrow {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(ANCIENT, false);
-        entityData.define(TIER_ID, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ANCIENT, false);
+        builder.define(TIER_ID, 0);
     }
 
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        setPierceLevel((byte) 16);
+        //1.21.1: setPierceLevel removed (see ctor TODO).
         if (level() instanceof ServerLevel && isAncient() && random.nextInt(100) < 30) {
             LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(level());
             lightningBolt.moveTo(Vec3.atBottomCenterOf(blockPosition()));
@@ -124,36 +129,40 @@ public class Javelin extends AbstractArrow {
     }
 
     @Override
-    protected @NotNull ItemStack getPickupItem() {
-        if (isAncient()) {
+    protected @NotNull ItemStack getDefaultPickupItem() {
+        return createPickupItem(getTier(), isAncient(), itemDamage);
+    }
+
+    private static @NotNull ItemStack createPickupItem(Tier tier, boolean ancient, int itemDamage) {
+        if (ancient) {
             ItemStack stack = new ItemStack(ModItems.ANCIENT_JAVELIN.get());
-            stack.setDamageValue(ModItems.ANCIENT_JAVELIN.get().getMaxDamage() - itemDamage);
+            stack.setDamageValue(stack.getMaxDamage() - itemDamage);
             return stack;
-        } else if (getTier() instanceof Tiers tiers) {
+        } else if (tier instanceof Tiers tiers) {
             switch (tiers) {
                 case WOOD -> {
                     ItemStack stack = new ItemStack(ModItems.WOODEN_JAVELIN.get());
-                    stack.setDamageValue(ModItems.WOODEN_JAVELIN.get().getMaxDamage() - itemDamage);
+                    stack.setDamageValue(stack.getMaxDamage() - itemDamage);
                     return stack;
                 }
                 case STONE -> {
                     ItemStack stack = new ItemStack(ModItems.STONE_JAVELIN.get());
-                    stack.setDamageValue(ModItems.STONE_JAVELIN.get().getMaxDamage() - itemDamage);
+                    stack.setDamageValue(stack.getMaxDamage() - itemDamage);
                     return stack;
                 }
                 case GOLD -> {
                     ItemStack stack = new ItemStack(ModItems.GOLD_JAVELIN.get());
-                    stack.setDamageValue(ModItems.GOLD_JAVELIN.get().getMaxDamage() - itemDamage);
+                    stack.setDamageValue(stack.getMaxDamage() - itemDamage);
                     return stack;
                 }
                 case IRON -> {
                     ItemStack stack = new ItemStack(ModItems.IRON_JAVELIN.get());
-                    stack.setDamageValue(ModItems.IRON_JAVELIN.get().getMaxDamage() - itemDamage);
+                    stack.setDamageValue(stack.getMaxDamage() - itemDamage);
                     return stack;
                 }
                 case DIAMOND -> {
                     ItemStack stack = new ItemStack(ModItems.DIAMOND_JAVELIN.get());
-                    stack.setDamageValue(ModItems.DIAMOND_JAVELIN.get().getMaxDamage() - itemDamage);
+                    stack.setDamageValue(stack.getMaxDamage() - itemDamage);
                     return stack;
                 }
             }

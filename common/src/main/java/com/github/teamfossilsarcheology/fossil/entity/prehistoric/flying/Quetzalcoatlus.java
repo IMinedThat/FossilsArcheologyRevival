@@ -34,11 +34,11 @@ public class Quetzalcoatlus extends PrehistoricFlying {
     }
 
     @Override
-    public @NotNull EntityDimensions getDimensions(Pose poseIn) {
+    protected @NotNull EntityDimensions getDefaultDimensions(Pose poseIn) {
         if (poseIn == Pose.FALL_FLYING) {
-            return super.getDimensions(poseIn).scale(1.8f, 0.2f);
+            return super.getDefaultDimensions(poseIn).scale(1.8f, 0.2f);
         }
-        return super.getDimensions(poseIn);
+        return super.getDefaultDimensions(poseIn);
     }
 
     @Override

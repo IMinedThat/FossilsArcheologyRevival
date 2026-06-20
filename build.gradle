@@ -59,6 +59,8 @@ subprojects {
         maven { url "https://dl.cloudsmith.io/public/darkpred-mods/more-hitboxes/maven/" }
         maven { url "https://maven.shedaniel.me/" }
         maven { url "https://maven.minecraftforge.net/" }
+        maven { url "https://maven.neoforged.net/releases/" }
+        maven { url "https://maven.glitchfiend.com/releases/" } // TerraBlender
         maven { url "https://modmaven.dev/" }
         maven { url "https://dvs1.progwml6.com/files/maven/" }//JEI
         maven {
@@ -97,6 +99,8 @@ subprojects {
     tasks.withType(JavaCompile).configureEach {
         options.encoding = "UTF-8"
         options.release.set(java_version.toInteger())
+        // During the 1.21.1 port: show ALL errors, not javac's default cap of 100.
+        options.compilerArgs += ["-Xmaxerrs", "5000", "-Xmaxwarns", "5000"]
     }
 
 
@@ -119,12 +123,16 @@ subprojects {
                 "forge_version_range"          : forge_version_range,
                 "forge_loader_version_range"   : forge_loader_version_range,
                 "forge_mod_authors"            : mod_authors,
+                "neoforge_version"             : neoforge_version,
+                "neoforge_version_range"       : neoforge_version_range,
+                "neoforge_loader_range"        : neoforge_loader_range,
+                "neoforge_mod_authors"         : mod_authors,
                 "java_version"                 : java_version
         ]
 
         processResources {
             inputs.properties(expandProps)
-            filesMatching(["META-INF/mods.toml", "pack.mcmeta", "fabric.mod.json"]) {
+            filesMatching(["META-INF/mods.toml", "META-INF/neoforge.mods.toml", "pack.mcmeta", "fabric.mod.json"]) {
                 expand(expandProps)
             }
         }

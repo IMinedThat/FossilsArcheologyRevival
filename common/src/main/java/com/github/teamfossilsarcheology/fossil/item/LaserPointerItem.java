@@ -3,12 +3,15 @@ package com.github.teamfossilsarcheology.fossil.item;
 import com.github.teamfossilsarcheology.fossil.client.particle.ModParticles;
 import com.github.teamfossilsarcheology.fossil.entity.LaserPointEntity;
 import com.github.teamfossilsarcheology.fossil.entity.ModEntities;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -34,7 +37,7 @@ public class LaserPointerItem extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
     }
 
@@ -52,8 +55,10 @@ public class LaserPointerItem extends Item {
             laserPoint.setPos(player.getX(), player.getEyeY(), player.getZ());
             level.addFreshEntity(laserPoint);
 
-            stack.getOrCreateTag().putUUID(TAG_LASER_ENTITY_UUID, laserPoint.getUUID());
-            stack.getOrCreateTag().putLong(TAG_USE_START_TIME, level.getGameTime());
+            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+                tag.putUUID(TAG_LASER_ENTITY_UUID, laserPoint.getUUID());
+                tag.putLong(TAG_USE_START_TIME, level.getGameTime());
+            });
         }
 
         player.startUsingItem(hand);
@@ -63,8 +68,12 @@ public class LaserPointerItem extends Item {
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity living, int timeCharged) {
         if (!level.isClientSide() && living instanceof Player) {
-            CompoundTag tag = stack.getTag();
-            if (tag != null && tag.hasUUID(TAG_LASER_ENTITY_UUID)) {
+            CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+            if (data == null) {
+                return;
+            }
+            CompoundTag tag = data.copyTag();
+            if (tag.hasUUID(TAG_LASER_ENTITY_UUID)) {
                 UUID entityUUID = tag.getUUID(TAG_LASER_ENTITY_UUID);
                 Entity entity = ((ServerLevel) level).getEntity(entityUUID);
                 if (entity instanceof LaserPointEntity) {
@@ -76,17 +85,18 @@ public class LaserPointerItem extends Item {
             // apply durability
             // we are only applying durability after release so that the item doesn't keep bobbing
             // every time the durability decreases
-            if (tag != null && tag.contains(TAG_USE_START_TIME)) {
+            if (tag.contains(TAG_USE_START_TIME)) {
                 long startTime = tag.getLong(TAG_USE_START_TIME);
                 long useDuration = level.getGameTime() - startTime;
                 int damageToApply = (int) (useDuration / 20); // 1 damage per second
 
                 if (damageToApply > 0) {
-                    stack.hurtAndBreak(damageToApply, living, (p) -> p.broadcastBreakEvent(living.getUsedItemHand()));
+                    stack.hurtAndBreak(damageToApply, living, slotFor(living));
                 }
 
                 tag.remove(TAG_USE_START_TIME);
             }
+            CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
         }
     }
 
@@ -98,7 +108,8 @@ public class LaserPointerItem extends Item {
         // check if the laser should have broken by now (since we are only applying durability after release)
         // this is to prevent players from cheating by just not releasing the laser
         if (!level.isClientSide() && level.getGameTime() % 20 == 0) {
-            CompoundTag tag = stack.getTag();
+            CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+            CompoundTag tag = data != null ? data.copyTag() : null;
             if (tag != null && tag.contains(TAG_USE_START_TIME)) {
                 long startTime = tag.getLong(TAG_USE_START_TIME);
                 long useDuration = level.getGameTime() - startTime;
@@ -106,7 +117,7 @@ public class LaserPointerItem extends Item {
 
                 if (stack.getDamageValue() + damageToApply >= stack.getMaxDamage()) {
                     player.stopUsingItem();
-                    player.broadcastBreakEvent(player.getUsedItemHand());
+                    player.onEquippedItemBroken(stack.getItem(), slotFor(player));
                     stack.shrink(1);
 
                     // Clean up laser entity
@@ -139,7 +150,8 @@ public class LaserPointerItem extends Item {
 
         // move the laser point entity to raycast hit on the server side
         if (!level.isClientSide()) {
-            CompoundTag tag = stack.getTag();
+            CustomData moveData = stack.get(DataComponents.CUSTOM_DATA);
+            CompoundTag tag = moveData != null ? moveData.copyTag() : null;
             if (tag != null && tag.hasUUID(TAG_LASER_ENTITY_UUID)) {
                 Entity entity = ((ServerLevel) level).getEntity(tag.getUUID(TAG_LASER_ENTITY_UUID));
                 if (entity instanceof LaserPointEntity laserPoint) {
@@ -156,6 +168,10 @@ public class LaserPointerItem extends Item {
                 spawnLaserParticles(level, hitPos.add(normal.scale(0.06f)), 3);
             }
         }
+    }
+
+    private static EquipmentSlot slotFor(LivingEntity living) {
+        return living.getUsedItemHand() == InteractionHand.OFF_HAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
     }
 
     private void spawnLaserParticles(Level level, Vec3 pos, int count) {

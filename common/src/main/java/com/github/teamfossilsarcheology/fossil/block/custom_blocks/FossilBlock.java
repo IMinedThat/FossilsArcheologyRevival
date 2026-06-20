@@ -2,6 +2,8 @@ package com.github.teamfossilsarcheology.fossil.block.custom_blocks;
 
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.PrehistoricEntityInfo;
 import com.github.teamfossilsarcheology.fossil.tags.ModItemTags;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -15,7 +17,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class FossilBlock extends Block {
 
@@ -37,9 +38,10 @@ public class FossilBlock extends Block {
                 .withDynamicDrop(ModItemTags.TAIL_BONES.location(), c -> c.accept(new ItemStack(info.tailBoneItem)))
                 .withDynamicDrop(ModItemTags.UNIQUE_BONES.location(), c -> c.accept(new ItemStack(info.uniqueBoneItem)))
                 .withDynamicDrop(ModItemTags.VERTEBRAE_BONES.location(), c -> c.accept(new ItemStack(info.vertebraeBoneItem)));
-        Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments( builder.getParameter(LootContextParams.TOOL));
+        Holder<Enchantment> fortuneHolder = builder.getLevel().registryAccess()
+                .registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.FORTUNE);
         int count = 1;
-        int fortune = enchantments.getOrDefault(Enchantments.BLOCK_FORTUNE, 0);
+        int fortune = EnchantmentHelper.getItemEnchantmentLevel(fortuneHolder, builder.getParameter(LootContextParams.TOOL));
         if (fortune > 0) {
             count += builder.getLevel().random.nextInt(fortune);
         }

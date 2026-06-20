@@ -71,12 +71,12 @@ public class ModItemTags {
     public static final TagKey<Item> EMBRYO_DNA = TagKey.create(key, FossilMod.location("embryo_dna"));
     
     //Fabric
-    public static final TagKey<Item> C_FOODS = TagKey.create(key, new ResourceLocation("c", "foods"));
-    public static final TagKey<Item> C_GLASS_BLOCKS = TagKey.create(key, new ResourceLocation("c", "glass_blocks"));
-    public static final TagKey<Item> C_SWORDS = TagKey.create(key, new ResourceLocation("c", "swords"));
-    public static final TagKey<Item> C_PICKAXES = TagKey.create(key, new ResourceLocation("c", "pickaxes"));
-    public static final TagKey<Item> C_AXES = TagKey.create(key, new ResourceLocation("c", "axes"));
-    public static final TagKey<Item> C_SHOVELS = TagKey.create(key, new ResourceLocation("c", "shovels"));
-    public static final TagKey<Item> C_HOES = TagKey.create(key, new ResourceLocation("c", "hoes"));
-    public static final TagKey<Item> C_WATER_BUCKETS = TagKey.create(key, new ResourceLocation("c", "water_buckets"));
+    public static final TagKey<Item> C_FOODS = TagKey.create(key, ResourceLocation.fromNamespaceAndPath("c", "foods"));
+    public static final TagKey<Item> C_GLASS_BLOCKS = TagKey.create(key, ResourceLocation.fromNamespaceAndPath("c", "glass_blocks"));
+    public static final TagKey<Item> C_SWORDS = TagKey.create(key, ResourceLocation.fromNamespaceAndPath("c", "swords"));
+    public static final TagKey<Item> C_PICKAXES = TagKey.create(key, ResourceLocation.fromNamespaceAndPath("c", "pickaxes"));
+    public static final TagKey<Item> C_AXES = TagKey.create(key, ResourceLocation.fromNamespaceAndPath("c", "axes"));
+    public static final TagKey<Item> C_SHOVELS = TagKey.create(key, ResourceLocation.fromNamespaceAndPath("c", "shovels"));
+    public static final TagKey<Item> C_HOES = TagKey.create(key, ResourceLocation.fromNamespaceAndPath("c", "hoes"));
+    public static final TagKey<Item> C_WATER_BUCKETS = TagKey.create(key, ResourceLocation.fromNamespaceAndPath("c", "water_buckets"));
 }

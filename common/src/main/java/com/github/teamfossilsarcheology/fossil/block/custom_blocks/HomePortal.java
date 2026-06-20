@@ -1,6 +1,5 @@
 package com.github.teamfossilsarcheology.fossil.block.custom_blocks;
 
-import com.github.teamfossilsarcheology.fossil.world.dimension.ModDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -12,12 +11,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HalfTransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,18 +28,21 @@ public class HomePortal extends HalfTransparentBlock {
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!entity.isPassenger() && !entity.isVehicle() && entity.canChangeDimensions()) {
+        Level entityLevel = entity.level();
+        MinecraftServer server = entityLevel.getServer();
+        if (server == null) {
+            return;
+        }
+        ServerLevel overworld = server.getLevel(Level.OVERWORLD);
+        if (overworld == null) {
+            return;
+        }
+        if (!entity.isPassenger() && !entity.isVehicle() && entity.canChangeDimensions(entityLevel, overworld)) {
             if (entity.isOnPortalCooldown()) {
                 entity.setPortalCooldown();
                 return;
             }
-            if (!entity.level().isClientSide && !pos.equals(entity.portalEntrancePos)) {
-                entity.portalEntrancePos = pos.immutable();
-            }
-            Level entityLevel = entity.level();
-            MinecraftServer server = entityLevel.getServer();
-            if (server != null) {
-                ServerLevel overworld = server.getLevel(Level.OVERWORLD);
+            if (!entityLevel.isClientSide) {
                 entity.setPortalCooldown();
                 BlockPos spawnPoint;
                 if (entity instanceof ServerPlayer player && player.getRespawnPosition() != null) {
@@ -47,7 +50,9 @@ public class HomePortal extends HalfTransparentBlock {
                 } else {
                     spawnPoint = overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, overworld.getSharedSpawnPos());
                 }
-                ModDimensions.changeDimension(entity, overworld, new PortalInfo(new Vec3(spawnPoint.getX() + 0.5, spawnPoint.getY(), spawnPoint.getZ() + 0.5), entity.getDeltaMovement(), entity.getYRot(), entity.getXRot()));
+                Vec3 destination = new Vec3(spawnPoint.getX() + 0.5, spawnPoint.getY(), spawnPoint.getZ() + 0.5);
+                entity.changeDimension(new DimensionTransition(overworld, destination, entity.getDeltaMovement(),
+                        entity.getYRot(), entity.getXRot(), DimensionTransition.DO_NOTHING));
             }
         }
     }
@@ -77,7 +82,7 @@ public class HomePortal extends HalfTransparentBlock {
     }
 
     @Override
-    public @NotNull ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public @NotNull ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return ItemStack.EMPTY;
     }
 

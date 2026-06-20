@@ -29,7 +29,7 @@ public class DrumBlock extends Block {
     }
 
     @Override
-    public @NotNull InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public @NotNull InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         int count = state.getValue(DRUMS);
         if (count < DRUM_COUNT) {
             level.setBlock(pos, state.setValue(DRUMS, count + 1), 3);

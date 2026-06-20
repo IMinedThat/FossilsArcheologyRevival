@@ -29,24 +29,13 @@ public class AbstractAnimationList extends DebugSelectionList<AbstractAnimationL
         super(minecraft, 100, 215, height, yOffset, height + 60, itemHeight);
         this.x0 = x0;
         this.x1 = x0 + width;
+        setX(x0);
         List<String> sortedAnimations = animations.entrySet().stream().sorted(Map.Entry.comparingByKey()).map(Map.Entry::getKey).toList();
         sortedAnimations.forEach(animation -> addEntry(new AnimationEntry(animation)));
-        setRenderBackground(false);
-        setRenderTopAndBottom(false);
         this.consumer = function;
     }
 
     @Override
-    protected @Nullable AnimationEntry getEntryAtPosition(double mouseX, double mouseY) {
-        int x1 = getEntryLeftPos() + getRowWidth();
-        int m = Mth.floor(mouseY - (double) y0) - headerHeight + (int) getScrollAmount() - 4;
-        int n = m / itemHeight;
-        if (mouseX < getScrollbarPosition() && mouseX >= x0 && mouseX <= x1 && n >= 0 && m >= 0 && n < getItemCount()) {
-            return children().get(n);
-        }
-        return null;
-    }
-
     protected int getEntryLeftPos() {
         return x0;
     }

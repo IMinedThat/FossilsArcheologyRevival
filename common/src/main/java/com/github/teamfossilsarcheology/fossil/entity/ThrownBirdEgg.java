@@ -5,9 +5,12 @@ import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.EntityInf
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.Prehistoric;
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.PrehistoricMobType;
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.VanillaEntityInfo;
-import net.minecraft.Util;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -43,14 +46,22 @@ public class ThrownBirdEgg extends ThrowableItemProjectile {
         this.cultivated = cultivated;
     }
 
-    public static AbstractProjectileDispenseBehavior getProjectile(EntityInfo info, boolean cultivated) {
-        return new AbstractProjectileDispenseBehavior() {
+    public static DispenseItemBehavior getProjectile(EntityInfo info, boolean cultivated) {
+        //1.21.1: AbstractProjectileDispenseBehavior (with overridable getProjectile) was removed; dispensing now
+        //goes through the ProjectileItem interface or a DefaultDispenseItemBehavior. We spawn + shoot the egg directly.
+        return new DefaultDispenseItemBehavior() {
             @Override
-            protected @NotNull Projectile getProjectile(Level level, Position position, ItemStack stack) {
-                return Util.make(new ThrownBirdEgg(level, position.x(), position.y(), position.z(), cultivated), thrownEgg -> {
-                    thrownEgg.setItem(stack);
-                    thrownEgg.setType(info);
-                });
+            protected @NotNull ItemStack execute(BlockSource source, ItemStack stack) {
+                ServerLevel level = source.level();
+                Direction direction = source.state().getValue(DispenserBlock.FACING);
+                Position position = DispenserBlock.getDispensePosition(source);
+                ThrownBirdEgg thrownEgg = new ThrownBirdEgg(level, position.x(), position.y(), position.z(), cultivated);
+                thrownEgg.setItem(stack);
+                thrownEgg.setType(info);
+                thrownEgg.shoot(direction.getStepX(), direction.getStepY() + 0.1f, direction.getStepZ(), 1.1f, 6);
+                level.addFreshEntity(thrownEgg);
+                stack.shrink(1);
+                return stack;
             }
         };
     }
@@ -98,7 +109,7 @@ public class ThrownBirdEgg extends ThrowableItemProjectile {
         if (info.mobType() != PrehistoricMobType.VANILLA_BIRD) {
             for (int i = 0; i < amount; ++i) {
                 Prehistoric entity = (Prehistoric) info.entityType().create(level());
-                entity.finalizeSpawn((ServerLevel) level(), level().getCurrentDifficultyAt(entity.blockPosition()), MobSpawnType.BREEDING, new Prehistoric.PrehistoricGroupData(0), null);
+                entity.finalizeSpawn((ServerLevel) level(), level().getCurrentDifficultyAt(entity.blockPosition()), MobSpawnType.BREEDING, new Prehistoric.PrehistoricGroupData(0));
                 entity.moveTo(getX(), getY(), getZ(), getYRot(), 0);
                 level().addFreshEntity(entity);
                 if (getOwner() instanceof ServerPlayer player) {
@@ -117,7 +128,7 @@ public class ThrownBirdEgg extends ThrowableItemProjectile {
                 } else {
                     entity = EntityType.CHICKEN.create(level());
                 }
-                entity.finalizeSpawn((ServerLevel) level(), level().getCurrentDifficultyAt(blockPosition()), MobSpawnType.BREEDING, null, null);
+                entity.finalizeSpawn((ServerLevel) level(), level().getCurrentDifficultyAt(blockPosition()), MobSpawnType.BREEDING, null);
                 entity.setAge(-24000);
                 entity.moveTo(getX(), getY(), getZ(), getYRot(), 0);
                 level().addFreshEntity(entity);

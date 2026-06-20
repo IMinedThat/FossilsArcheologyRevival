@@ -9,8 +9,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import org.jetbrains.annotations.NotNull;
 
 public class CultureVatRecipe extends WithFuelRecipe {
-    protected CultureVatRecipe(ResourceLocation location, Ingredient input, Ingredient fuel, ItemStack output, int duration, int fuelDuration) {
-        super(location, input, fuel, output, duration, fuelDuration);
+    protected CultureVatRecipe(Ingredient input, Ingredient fuel, ItemStack output, int duration, int fuelDuration) {
+        super(input, fuel, output, duration, fuelDuration);
     }
 
     @Override

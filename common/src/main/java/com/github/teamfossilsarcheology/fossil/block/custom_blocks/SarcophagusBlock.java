@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -60,38 +61,52 @@ public class SarcophagusBlock extends BaseEntityBlock {
     }
 
     @Override
-    public @NotNull InteractionResult use(BlockState blockState, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.BaseEntityBlock> codec() {
+        return com.mojang.serialization.MapCodec.unit(this);
+    }
+
+    @Override
+    public @NotNull ItemInteractionResult useItemOn(ItemStack itemStack, BlockState blockState, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (blockState.getValue(LAYER) != 0) {
             BlockPos below = pos.below(blockState.getValue(LAYER));
-            return level.getBlockState(below).use(level, player, hand, hit.withPosition(below));
+            return level.getBlockState(below).useItemOn(itemStack, level, player, hand, hit.withPosition(below));
         }
-        if (level.getBlockEntity(pos) instanceof SarcophagusBlockEntity blockEntity) {
-            if (blockEntity.getState() == SarcophagusBlockEntity.STATE_LOCKED) {
-                ItemStack itemStack = player.getItemInHand(hand);
-                if (itemStack.is(ModItems.SCARAB_GEM.get())) {
-                    blockEntity.setState(SarcophagusBlockEntity.STATE_UNLOCKED);
-                    level.blockEvent(pos, blockState.getBlock(), SarcophagusBlockEntity.STATE_EVENT, blockEntity.getState());
-                    level.setBlockAndUpdate(pos, blockState.setValue(SarcophagusBlock.LIT, true));
-                    level.setBlockAndUpdate(pos.above(), level.getBlockState(pos.above()).setValue(SarcophagusBlock.LIT, true));
-                    level.setBlockAndUpdate(pos.above(2), level.getBlockState(pos.above(2)).setValue(SarcophagusBlock.LIT, true));
-                    if (!player.getAbilities().instabuild) {
-                        itemStack.shrink(1);
-                    }
-                    if (!level.isClientSide) {
-                        ModTriggers.OPEN_SARCOPHAGUS_TRIGGER.trigger((ServerPlayer) player);
-                    }
-                }
-            } else if (blockEntity.getState() == SarcophagusBlockEntity.STATE_UNLOCKED) {
-                blockEntity.setState(SarcophagusBlockEntity.STATE_OPENING);
-                blockEntity.setDoorTimer(1);
-                level.blockEvent(pos, blockState.getBlock(), SarcophagusBlockEntity.STATE_EVENT, blockEntity.getState());
-                if (!level.isClientSide) {
-                    enableBarriers((ServerLevel) level, pos);
-                }
+        if (level.getBlockEntity(pos) instanceof SarcophagusBlockEntity blockEntity
+                && blockEntity.getState() == SarcophagusBlockEntity.STATE_LOCKED
+                && itemStack.is(ModItems.SCARAB_GEM.get())) {
+            blockEntity.setState(SarcophagusBlockEntity.STATE_UNLOCKED);
+            level.blockEvent(pos, blockState.getBlock(), SarcophagusBlockEntity.STATE_EVENT, blockEntity.getState());
+            level.setBlockAndUpdate(pos, blockState.setValue(SarcophagusBlock.LIT, true));
+            level.setBlockAndUpdate(pos.above(), level.getBlockState(pos.above()).setValue(SarcophagusBlock.LIT, true));
+            level.setBlockAndUpdate(pos.above(2), level.getBlockState(pos.above(2)).setValue(SarcophagusBlock.LIT, true));
+            if (!player.getAbilities().instabuild) {
+                itemStack.shrink(1);
+            }
+            if (!level.isClientSide) {
+                ModTriggers.OPEN_SARCOPHAGUS_TRIGGER.trigger((ServerPlayer) player);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return super.useItemOn(itemStack, blockState, level, pos, player, hand, hit);
+    }
+
+    @Override
+    public @NotNull InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (blockState.getValue(LAYER) != 0) {
+            BlockPos below = pos.below(blockState.getValue(LAYER));
+            return level.getBlockState(below).useWithoutItem(level, player, hit.withPosition(below));
+        }
+        if (level.getBlockEntity(pos) instanceof SarcophagusBlockEntity blockEntity
+                && blockEntity.getState() == SarcophagusBlockEntity.STATE_UNLOCKED) {
+            blockEntity.setState(SarcophagusBlockEntity.STATE_OPENING);
+            blockEntity.setDoorTimer(1);
+            level.blockEvent(pos, blockState.getBlock(), SarcophagusBlockEntity.STATE_EVENT, blockEntity.getState());
+            if (!level.isClientSide) {
+                enableBarriers((ServerLevel) level, pos);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        return super.use(blockState, level, pos, player, hand, hit);
+        return super.useWithoutItem(blockState, level, pos, player, hit);
     }
 
     private static void enableBarrier(ServerLevel level, BlockPos pos, Set<BlockPos> barriers) {
@@ -175,7 +190,7 @@ public class SarcophagusBlock extends BaseEntityBlock {
     }
 
     @Override
-    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+    public boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
     }
 

@@ -82,7 +82,7 @@ public class DinosaurEgg extends LivingEntity implements EntitySpawnExtension {
                 }
             }
             prehistoric.finalizeSpawn((ServerLevelAccessor) level, level.getCurrentDifficultyAt(entity.blockPosition()),
-                    MobSpawnType.BREEDING, new Prehistoric.PrehistoricGroupData(0), null);
+                    MobSpawnType.BREEDING, new Prehistoric.PrehistoricGroupData(0));
             prehistoric.grow(0);
         }
         entity.moveTo(x, y, z, level.random.nextFloat() * 360, 0);
@@ -91,10 +91,10 @@ public class DinosaurEgg extends LivingEntity implements EntitySpawnExtension {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(HATCHING_TIME, 0);
-        entityData.define(GOLDEN_EGG, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(HATCHING_TIME, 0);
+        builder.define(GOLDEN_EGG, false);
     }
 
     @Override
@@ -236,8 +236,8 @@ public class DinosaurEgg extends LivingEntity implements EntitySpawnExtension {
     }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkManager.createAddEntityPacket(this);
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity serverEntity) {
+        return NetworkManager.createAddEntityPacket(this, serverEntity);
     }
 
     @Override

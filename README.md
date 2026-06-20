@@ -1,3 +1,9 @@
+> [!NOTE]
+> **This is a testing copy.** It is an in-progress, unofficial attempt to port
+> Fossils & Archeology: Revival to **Minecraft 1.21.1**. It is experimental, not
+> affiliated with or endorsed by the upstream Fossils & Archeology team, and is
+> not a stable release. Expect bugs and breaking changes.
+
 <p align="center">
     <img src="https://i.imgur.com/G18YFWC.jpeg" alt="Banner"/>
 </p>

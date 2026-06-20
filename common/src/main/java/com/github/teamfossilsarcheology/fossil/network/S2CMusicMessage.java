@@ -3,7 +3,6 @@ package com.github.teamfossilsarcheology.fossil.network;
 import com.github.teamfossilsarcheology.fossil.sounds.ModMusic;
 import com.github.teamfossilsarcheology.fossil.sounds.ModSounds;
 import com.github.teamfossilsarcheology.fossil.sounds.MusicHandler;
-import dev.architectury.networking.NetworkChannel;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.utils.Env;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,7 +36,7 @@ public class S2CMusicMessage {
         contextSupplier.get().queue(() -> MusicHandler.startMusic(getMusic(soundEvent)));
     }
 
-    public static void register(NetworkChannel channel) {
+    public static void register(FossilNetworkChannel channel) {
         channel.register(S2CMusicMessage.class, S2CMusicMessage::write, S2CMusicMessage::new, S2CMusicMessage::apply);
     }
 

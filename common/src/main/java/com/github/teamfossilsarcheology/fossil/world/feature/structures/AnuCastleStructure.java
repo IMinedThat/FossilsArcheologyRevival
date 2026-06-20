@@ -3,7 +3,7 @@ package com.github.teamfossilsarcheology.fossil.world.feature.structures;
 import com.github.teamfossilsarcheology.fossil.FossilMod;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
@@ -35,8 +35,8 @@ import java.util.*;
  */
 public class AnuCastleStructure extends Structure {
 
-    public static final Codec<AnuCastleStructure> CODEC = RecordCodecBuilder
-            .create(instance -> instance.group(settingsCodec(instance)).apply(instance, AnuCastleStructure::new));
+    public static final MapCodec<AnuCastleStructure> CODEC = RecordCodecBuilder
+            .mapCodec(instance -> instance.group(settingsCodec(instance)).apply(instance, AnuCastleStructure::new));
 
     public AnuCastleStructure(Structure.StructureSettings settings) {
         super(settings);
@@ -68,7 +68,8 @@ public class AnuCastleStructure extends Structure {
                 blockPos,
                 structurePoolElement.getGroundLevelDelta(),
                 rotation,
-                structurePoolElement.getBoundingBox(structureTemplateManager, blockPos, rotation)
+                structurePoolElement.getBoundingBox(structureTemplateManager, blockPos, rotation),
+                JigsawStructure.DEFAULT_LIQUID_SETTINGS
         );
         BoundingBox boundingBox = poolElementStructurePiece.getBoundingBox();
         int posY = blockPos.getY();
@@ -130,7 +131,7 @@ public class AnuCastleStructure extends Structure {
             BoundingBox baseStructureBoundingBox = baseStructurePiece.getBoundingBox();
             block0:
             for (StructureTemplate.StructureBlockInfo baseStructureJigSaw : structurePoolElement.getShuffledJigsawBlocks(structureTemplateManager, baseStructurePosition, baseStructureRotation, random)) {
-                ResourceLocation poolLocation = new ResourceLocation(baseStructureJigSaw.nbt().getString("pool"));
+                ResourceLocation poolLocation = ResourceLocation.parse(baseStructureJigSaw.nbt().getString("pool"));
                 Optional<StructureTemplatePool> baseTargetPool = pools.getOptional(poolLocation);
                 if (baseTargetPool.isEmpty() || baseTargetPool.get().size() == 0 && !Objects.equals(poolLocation, Pools.EMPTY.location())) {
                     FossilMod.LOGGER.warn("Empty or non-existent pool: {}", poolLocation);
@@ -156,7 +157,7 @@ public class AnuCastleStructure extends Structure {
                     BlockPos targetJigsawPosition = targetJigsaw.pos();
                     BlockPos vecToTargetJigsaw = expectedJigsawPosition.subtract(targetJigsawPosition);
                     BoundingBox targetBoundingBox = targetElement.getBoundingBox(structureTemplateManager, vecToTargetJigsaw, baseStructureRotation);
-                    PoolElementStructurePiece poolElementStructurePiece2 = new PoolElementStructurePiece(structureTemplateManager, targetElement, vecToTargetJigsaw, groundLevelDelta, baseStructureRotation, targetBoundingBox);
+                    PoolElementStructurePiece poolElementStructurePiece2 = new PoolElementStructurePiece(structureTemplateManager, targetElement, vecToTargetJigsaw, groundLevelDelta, baseStructureRotation, targetBoundingBox, JigsawStructure.DEFAULT_LIQUID_SETTINGS);
                     baseStructurePiece.addJunction(new JigsawJunction(expectedJigsawPosition.getX(), baseMinY + groundLevelDelta, expectedJigsawPosition.getZ(), 0, targetElement.getProjection()));
                     poolElementStructurePiece2.addJunction(new JigsawJunction(baseJigsawPosition.getX(), baseMinY + baseJigsawOffset - targetJigsawPosition.getY() + groundLevelDelta, baseJigsawPosition.getZ(), 0, projection));
                     pieces.add(poolElementStructurePiece2);

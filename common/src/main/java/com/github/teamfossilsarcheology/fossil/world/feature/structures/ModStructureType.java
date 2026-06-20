@@ -1,7 +1,7 @@
 package com.github.teamfossilsarcheology.fossil.world.feature.structures;
 
 import com.github.teamfossilsarcheology.fossil.FossilMod;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -12,7 +12,7 @@ public class ModStructureType {
     public static final StructureType<HellBoatStructure> HELL_BOAT = register("hell_boat", HellBoatStructure.CODEC);
     public static final StructureType<TreasureRoomStructure> TREASURE_ROOM = register("treasure_room", TreasureRoomStructure.CODEC);
 
-    private static <S extends Structure> StructureType<S> register(String name, Codec<S> codec) {
+    private static <S extends Structure> StructureType<S> register(String name, MapCodec<S> codec) {
         return Registry.register(BuiltInRegistries.STRUCTURE_TYPE, FossilMod.location(name), () -> codec);
     }
 

@@ -3,6 +3,8 @@ package com.github.teamfossilsarcheology.fossil.client.gui.debug.instruction;
 import com.github.teamfossilsarcheology.fossil.client.gui.debug.InstructionTab;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -28,7 +30,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class InstructionsList extends AbstractContainerEventHandler implements Renderable {
-    static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/resource_packs.png");
+    static final ResourceLocation ICON_OVERLAY_LOCATION = ResourceLocation.parse("textures/gui/resource_packs.png");
     private static final int WIDTH = 200;
     private static final int ITEM_HEIGHT = 20;
     private static final int Y_0 = 5;
@@ -221,18 +223,18 @@ public class InstructionsList extends AbstractContainerEventHandler implements R
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
+        BufferBuilder bufferBuilder;
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         hovered = isMouseOver(mouseX, mouseY) ? getEntryAtPosition(mouseX, mouseY) : null;
         //if (renderBackground) {
-        RenderSystem.setShaderTexture(0, Screen.BACKGROUND_LOCATION);
+        RenderSystem.setShaderTexture(0, Screen.MENU_BACKGROUND);
         RenderSystem.setShaderColor(1, 1, 1, 1);
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(X_0, Y_1, 0).uv(X_0 / 32f, Y_1 / 32f).color(32, 32, 32, 255).endVertex();
-        bufferBuilder.vertex(X_1, Y_1, 0).uv(X_1 / 32f, Y_1 / 32f).color(32, 32, 32, 255).endVertex();
-        bufferBuilder.vertex(X_1, Y_0, 0).uv(X_1 / 32f, Y_0 / 32f).color(32, 32, 32, 255).endVertex();
-        bufferBuilder.vertex(X_0, Y_0, 0).uv(X_0 / 32f, Y_0 / 32f).color(32, 32, 32, 255).endVertex();
-        tesselator.end();
+        bufferBuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.addVertex((float)(X_0), (float)(Y_1), (float)(0)).setUv(X_0 / 32f, Y_1 / 32f).setColor(32, 32, 32, 255);
+        bufferBuilder.addVertex((float)(X_1), (float)(Y_1), (float)(0)).setUv(X_1 / 32f, Y_1 / 32f).setColor(32, 32, 32, 255);
+        bufferBuilder.addVertex((float)(X_1), (float)(Y_0), (float)(0)).setUv(X_1 / 32f, Y_0 / 32f).setColor(32, 32, 32, 255);
+        bufferBuilder.addVertex((float)(X_0), (float)(Y_0), (float)(0)).setUv(X_0 / 32f, Y_0 / 32f).setColor(32, 32, 32, 255);
+        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
         //}
 
         int rowLeft = X_0 + WIDTH / 2 - ROW_WIDTH / 2 + 2;
@@ -247,7 +249,9 @@ public class InstructionsList extends AbstractContainerEventHandler implements R
     protected void renderList(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, float partialTick) {
         int itemCount = children.size();
         Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
+        // renderEntry reassigns this immediately (1.21 Tesselator.begin lifecycle); init to null so the
+        // pass-before-assign is well-defined.
+        BufferBuilder bufferBuilder = null;
 
         int rowLeft = getRowLeft();
         int rowRight = rowLeft + ROW_WIDTH;
@@ -281,11 +285,11 @@ public class InstructionsList extends AbstractContainerEventHandler implements R
             } else {
                 RenderSystem.setShaderColor(0.5f, 1, 0.5f, 1);
             }
-            bufferBuilder.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION);
-            bufferBuilder.vertex(arrowLeft, arrowTop + arrowHeight + 4, 0.0).endVertex();
-            bufferBuilder.vertex(arrowLeft + 6, arrowTop + arrowHeight / 2d + 2, 0.0).endVertex();
-            bufferBuilder.vertex(arrowLeft, arrowTop, 0.0).endVertex();
-            tesselator.end();
+            bufferBuilder = tesselator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION);
+            bufferBuilder.addVertex((float)(arrowLeft), (float)(arrowTop + arrowHeight + 4), (float)(0.0));
+            bufferBuilder.addVertex((float)(arrowLeft + 6), (float)(arrowTop + arrowHeight / 2d + 2), (float)(0.0));
+            bufferBuilder.addVertex((float)(arrowLeft), (float)(arrowTop), (float)(0.0));
+            BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
         }
     }
 
@@ -293,19 +297,19 @@ public class InstructionsList extends AbstractContainerEventHandler implements R
         RenderSystem.setShader(GameRenderer::getPositionShader);
         float f = 0.75f;
         RenderSystem.setShaderColor(f, f, f, 1);
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-        bufferBuilder.vertex(rowLeft, rowTop + rowHeight + 2, 0.0).endVertex();
-        bufferBuilder.vertex(rowRight, rowTop + rowHeight + 2, 0.0).endVertex();
-        bufferBuilder.vertex(rowRight, rowTop - 2, 0.0).endVertex();
-        bufferBuilder.vertex(rowLeft, rowTop - 2, 0.0).endVertex();
-        tesselator.end();
+        bufferBuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        bufferBuilder.addVertex((float)(rowLeft), (float)(rowTop + rowHeight + 2), (float)(0.0));
+        bufferBuilder.addVertex((float)(rowRight), (float)(rowTop + rowHeight + 2), (float)(0.0));
+        bufferBuilder.addVertex((float)(rowRight), (float)(rowTop - 2), (float)(0.0));
+        bufferBuilder.addVertex((float)(rowLeft), (float)(rowTop - 2), (float)(0.0));
+        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
         RenderSystem.setShaderColor(0, 0, 0, 1);
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-        bufferBuilder.vertex(rowLeft + 1, rowTop + rowHeight + 1, 0.0).endVertex();
-        bufferBuilder.vertex(rowRight - 1, rowTop + rowHeight + 1, 0.0).endVertex();
-        bufferBuilder.vertex(rowRight - 1, rowTop - 1, 0.0).endVertex();
-        bufferBuilder.vertex(rowLeft + 1, rowTop - 1, 0.0).endVertex();
-        tesselator.end();
+        bufferBuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        bufferBuilder.addVertex((float)(rowLeft + 1), (float)(rowTop + rowHeight + 1), (float)(0.0));
+        bufferBuilder.addVertex((float)(rowRight - 1), (float)(rowTop + rowHeight + 1), (float)(0.0));
+        bufferBuilder.addVertex((float)(rowRight - 1), (float)(rowTop - 1), (float)(0.0));
+        bufferBuilder.addVertex((float)(rowLeft + 1), (float)(rowTop - 1), (float)(0.0));
+        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
     }
 
     static class MoveButton extends Button {

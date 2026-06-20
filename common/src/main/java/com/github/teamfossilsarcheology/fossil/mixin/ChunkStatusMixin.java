@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,7 +25,7 @@ public class ChunkStatusMixin {
     @Inject(method = "method_39464", at = @At("HEAD"), require = 0)
     private static void allow(ChunkStatus chunkStatus, Executor executor, ServerLevel serverLevel, ChunkGenerator chunkGenerator, StructureTemplateManager structureTemplateManager, ThreadedLevelLightEngine threadedLevelLightEngine, Function function, List list, ChunkAccess chunkAccess, CallbackInfoReturnable<CompletableFuture> cir) {
         if (chunkGenerator instanceof TreasureChunkGenerator || chunkGenerator instanceof AnuLairChunkGenerator) {
-            if (!chunkAccess.getStatus().isOrAfter(chunkStatus) && !serverLevel.getServer().getWorldData().worldGenOptions().generateStructures()) {
+            if (!chunkAccess.getPersistedStatus().isOrAfter(chunkStatus) && !serverLevel.getServer().getWorldData().worldGenOptions().generateStructures()) {
                 chunkGenerator.createStructures(serverLevel.registryAccess(), serverLevel.getChunkSource().getGeneratorState(), serverLevel.structureManager(), chunkAccess, structureTemplateManager);
             }
         }

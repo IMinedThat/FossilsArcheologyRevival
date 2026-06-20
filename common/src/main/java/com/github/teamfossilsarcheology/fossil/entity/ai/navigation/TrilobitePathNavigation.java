@@ -26,6 +26,6 @@ public class TrilobitePathNavigation extends PathNavigation {
 
     @Override
     protected boolean canUpdatePath() {
-        return isInLiquid();
+        return this.mob.isInLiquid();
     }
 }

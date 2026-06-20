@@ -58,7 +58,8 @@ public class CultureVatBlock extends CustomEntityBlock {
     }
 
     public void onFailedCultivation(Level level, BlockPos pos) {
-        List<Player> nearby = level.getEntitiesOfClass(Player.class, new AABB(pos.offset(-50, -50, -50), pos.offset(50, 50, 50)));
+        //1.21.1: AABB(BlockPos, BlockPos) removed → AABB.encapsulatingFullBlocks(...).
+        List<Player> nearby = level.getEntitiesOfClass(Player.class, AABB.encapsulatingFullBlocks(pos.offset(-50, -50, -50), pos.offset(50, 50, 50)));
         for (Player player : nearby) {
             player.displayClientMessage(Component.translatable("culture_vat.outBreak"), false);
         }

@@ -19,20 +19,26 @@ import java.util.function.Consumer;
 
 public class EntityList extends ContainerObjectSelectionList<EntityList.EntityEntry> {
     private final Consumer<Entity> consumer;
+    // 1.21 AbstractSelectionList no longer exposes x0/x1 fields; track our own left edge.
+    private final int x0;
 
     public EntityList(int x0, int width, int height, List<LivingEntity> entities, Minecraft minecraft, Consumer<Entity> function) {
-        super(minecraft, 200, height, 60, height, 25);
-        entities.forEach(entity -> addEntry(new EntityEntry(entity)));
-        setRenderBackground(false);
-        setRenderTopAndBottom(false);
+        // 1.21 ctor is (Minecraft, width, height, y, itemHeight)
+        super(minecraft, width, height, 60, 25);
         this.x0 = x0;
-        this.x1 = x0 + width;
+        setX(x0);
+        entities.forEach(entity -> addEntry(new EntityEntry(entity)));
         this.consumer = function;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    public int getRowLeft() {
+        return x0;
+    }
+
+    @Override
+    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
         if (!isMouseOver(mouseX, mouseY)) {
             InstructionTab.entityListHighlight = null;
         }
@@ -40,7 +46,7 @@ public class EntityList extends ContainerObjectSelectionList<EntityList.EntityEn
 
     @Override
     protected int getScrollbarPosition() {
-        return x0 + width - 6;
+        return x0 + getWidth() - 6;
     }
 
     protected class EntityEntry extends ContainerObjectSelectionList.Entry<EntityEntry> {

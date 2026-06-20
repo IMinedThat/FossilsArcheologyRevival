@@ -57,8 +57,8 @@ public class InfoTab extends DebugTab<Prehistoric> {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-                super.render(guiGraphics, mouseX, mouseY, partialTick);
+            public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+                super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
                 int j = active ? 16777215 : 10526880;
                 EntityDataLoader.Data data = entity.data();
                 DecimalFormat format = new DecimalFormat("0.00");
@@ -85,8 +85,8 @@ public class InfoTab extends DebugTab<Prehistoric> {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-                super.render(guiGraphics, mouseX, mouseY, partialTick);
+            public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+                super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
                 int j = active ? 16777215 : 10526880;
                 EntityDataLoader.Data data = entity.data();
                 String min = String.valueOf(0);
