@@ -82,16 +82,18 @@ public class CultureVatBlockEntity extends EnergyContainerBlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         ListTag listTag = tag.getList("FuelItem", Tag.TAG_COMPOUND);
-        if (!listTag.isEmpty()) {
-            fuel = ItemStack.parseOptional(registries, listTag.getCompound(0));
-        }
+        fuel = listTag.isEmpty() ? ItemStack.EMPTY : ItemStack.parseOptional(registries, listTag.getCompound(0));
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ListTag listTag = new ListTag();
-        listTag.add(fuel.save(registries, new CompoundTag()));
+        //1.21 ItemStack.save throws on an empty stack (1.20 wrote an empty tag), which made the whole vat fail to
+        //save whenever it held no fuel item. An empty list loads back as no fuel.
+        if (!fuel.isEmpty()) {
+            listTag.add(fuel.save(registries, new CompoundTag()));
+        }
         tag.put("FuelItem", listTag);
     }
 

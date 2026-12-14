@@ -16,6 +16,12 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import com.github.teamfossilsarcheology.fossil.block.entity.CultureVatBlockEntity;
+import com.github.teamfossilsarcheology.fossil.inventory.CultureVatMenu;
 import java.util.List;
 
 @PrefixGameTestTemplate(value = false)
@@ -76,5 +82,31 @@ public class MiscTests {
         egg.moveTo(helper.absoluteVec(new Vec3(7.5, 3, 7.5)));
         helper.getLevel().addFreshEntity(egg);
         helper.succeedWhen(() -> helper.assertEntityPresent(ModEntities.DODO.get()));
+    }
+
+    /**
+     * A culture vat with no fuel item in use must still save. 1.21's ItemStack.save throws on an empty stack, and
+     * when the vat's save threw, the chunk dropped the vat's contents. The saved data must load back into a vat
+     * with the same input.
+     */
+    @GameTest(batch = "misc", template = "culture_vat", timeoutTicks = 2)
+    public static void idleCultureVatSaves(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(0, 1, 0);
+        if (!(helper.getBlockEntity(pos) instanceof CultureVatBlockEntity vat)) {
+            throw new GameTestAssertException("Culture vat not found");
+        }
+        vat.setItem(CultureVatMenu.INPUT_SLOT_ID, new ItemStack(Items.WHEAT_SEEDS, 3));
+        var registries = helper.getLevel().registryAccess();
+        CompoundTag tag;
+        try {
+            tag = vat.saveWithFullMetadata(registries);
+        } catch (IllegalStateException e) {
+            throw new GameTestAssertException("Saving an idle culture vat threw: " + e.getMessage());
+        }
+        BlockEntity loaded = BlockEntity.loadStatic(helper.absolutePos(pos), vat.getBlockState(), tag, registries);
+        if (!(loaded instanceof CultureVatBlockEntity loadedVat) || loadedVat.getItem(CultureVatMenu.INPUT_SLOT_ID).getCount() != 3) {
+            throw new GameTestAssertException("Culture vat input did not survive a save and load");
+        }
+        helper.succeed();
     }
 }
