@@ -69,7 +69,7 @@ Result of the last `/test runall`: **63 tests in 15 batches, 0 failures, no ERRO
 | Creatures | Drowning, aquatic tag, Impaling | DEV scripted (BUG-002) | Pass |
 | Creatures | Sleeping hitbox | GameTest | Pass |
 | Creatures | Riding seat heights | Code and bytecode values only | Not verified (M-02) |
-| Creatures | Small predators (compsognathus, ornitholestes) in open field | DEV observation | Open (OPEN-001) |
+| Creatures | Small predators (compsognathus, ornitholestes) hunting | Same scenario on DEV and on an upstream 1.20.1 reference server | Pass: identical outcome (5/6 chickens killed each) |
 | Fossils & genetics | Analyzer, culture vat, sifter, worktable recipes | GameTests | Pass |
 | Fossils & genetics | Hopper automation of machines | GameTests | Pass |
 | Fossils & genetics | Bird eggs: thrown, dispensed, saved mid-flight | GameTest (saved case) | Pass (saved case); throw/dispense use the same `onHit` |

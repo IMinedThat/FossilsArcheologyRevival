@@ -53,7 +53,6 @@ fixes on `1.18.2-architectury` listed in UPSTREAM_SYNC.md.
 | LIM-005 | Medium | Optional mod integrations not ported: REI, EMI, Jade, Farmer's Delight (and addons), Carry On, Create (7 crushing recipes), Alex's Mobs, Prehistoric Fauna (tags) | Each needs its 1.21.1 NeoForge API. The base mod works without them. |
 | LIM-006 | Low | Client-only behaviour not verified at runtime: JEI UI, rider positions, sleeping visuals, animations, renderers, GUI screens, the Ankylosaurus player attack-box path | No display in the build environment. Procedures are in TEST_MATRIX.md (M-01 to M-08). |
 | LIM-007 | Low | `FossilNetworkChannel` picks packet direction from class-name prefixes; the debug messages `InstructionMessage` and `SyncDebugInfoMessage` have no prefix | Debug tooling only (disabled unless debug is enabled). |
-| OPEN-001 | Low | Compsognathus and Ornitholestes rarely land hits in open-field tests | Same AI code as upstream. Not compared on the upstream reference server yet, so it is unconfirmed whether this differs from 1.20.1. |
 
 ## Upstream behaviour kept as-is
 
@@ -62,4 +61,5 @@ fixes on `1.18.2-architectury` listed in UPSTREAM_SYNC.md.
 | UP-001 | Tar-site tents reference a jigsaw pool `fossil:tar_site/tent_options` that does not exist ("Empty or non-existent pool" warning) | Identical in upstream (same NBT, no pool). The tent option piece never generates upstream either. |
 | UP-002 | `/summon fossil:dinosaur_egg` without NBT logs "No enum constant PrehistoricEntityInfo." and summons nothing | Identical upstream (`valueOf` of a missing tag). Command-only; no crash. |
 | UP-003 | `System.out.println` in `DelayedAttackGoal` | Present upstream. |
+| UP-005 | Compsognathus and ornitholestes sometimes leave prey at low health instead of finishing it | Matches upstream. Same scenario (3 pens per species, hungry adult vs chicken, 60 s): port 5/6 chickens killed and one at 1 HP; upstream 1.20.1 reference server also 5/6 killed and one at 1 HP. This closes the earlier open question of whether the port weakened them. |
 | UP-004 | Unused lang key `entity.fossil.tropeognathus` | Present upstream; no such entity exists. |
