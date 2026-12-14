@@ -1252,7 +1252,6 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
             if (getLastHurtByMob() instanceof Player player && getOwner() == player && moodSystem.getMoodFace() == PrehistoricMoodType.SAD) {
                 setOwnerUUID(null);
                 setTame(false, true);
-                reassessTameGoals();
                 moodSystem.increaseMood(-15);
                 player.displayClientMessage(Component.translatable("entity.fossil.situation.betrayed", getName()), true);
             }
@@ -1268,9 +1267,15 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
     }
 
     /**
-     * 1.21.1: TamableAnimal#reassessTameGoals() was removed, so this is no longer an automatically-invoked override.
-     * We keep the behaviour and call it ourselves wherever the tame state changes (see hurt()).
+     * 1.21.1: TamableAnimal#reassessTameGoals() was removed. In 1.20 vanilla called it from every setTame(boolean);
+     * its 1.21 counterpart is applyTamingSideEffects(), called by setTame(tame, true).
      */
+    @Override
+    protected void applyTamingSideEffects() {
+        super.applyTamingSideEffects();
+        reassessTameGoals();
+    }
+
     protected void reassessTameGoals() {
         if (!isTame()) {
             setCurrentOrder(OrderType.WANDER);

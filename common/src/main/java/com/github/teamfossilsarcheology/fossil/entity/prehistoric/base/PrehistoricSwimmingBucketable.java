@@ -91,9 +91,9 @@ public abstract class PrehistoricSwimmingBucketable extends PrehistoricSwimming 
         if (tag.contains("Owner")) {
             try {
                 setOwnerUUID(tag.getUUID("Owner"));
-                setTame(true, false);
+                setTame(true, true);
             } catch (IllegalArgumentException e) {
-                setTame(false, false);
+                setTame(false, true);
             }
         }
         moodSystem.load(tag);

@@ -2,6 +2,7 @@ package com.github.teamfossilsarcheology.fossil.neoforge.tests;
 
 import com.github.teamfossilsarcheology.fossil.FossilMod;
 import com.github.teamfossilsarcheology.fossil.entity.ModEntities;
+import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.OrderType;
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.Prehistoric;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.gametest.framework.GameTestGenerator;
@@ -205,6 +206,27 @@ public class CombatTests {
             }
             if (Math.abs(awake - standing) > 0.01f) {
                 helper.fail("Height after waking " + awake + " should be back to " + standing);
+            }
+            helper.succeed();
+        }));
+    }
+
+    /**
+     * Losing its owner must put a creature back to wandering (upstream: reassessTameGoals on every setTame). Otherwise
+     * an untamed creature could stay frozen on an old STAY order forever.
+     */
+    @GameTestGenerator
+    public static Collection<TestFunction> untaming() {
+        Species species = new Species("triceratops", ModEntities.TRICERATOPS, true);
+        return List.of(test("untamed_wanders", species, helper -> {
+            Prehistoric dino = (Prehistoric) spawnAdult(helper, species.type().get(), new Vec3(8.5, 2, 8.5));
+            dino.setOwnerUUID(UUID.randomUUID());
+            dino.setTame(true, true);
+            dino.setCurrentOrder(OrderType.STAY);
+            dino.setOwnerUUID(null);
+            dino.setTame(false, true);
+            if (dino.getCurrentOrder() != OrderType.WANDER) {
+                helper.fail("Untamed " + species.name() + " kept order " + dino.getCurrentOrder());
             }
             helper.succeed();
         }));
