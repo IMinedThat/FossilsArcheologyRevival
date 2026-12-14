@@ -21,6 +21,8 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import org.jetbrains.annotations.NotNull;
 
@@ -50,10 +52,10 @@ public class FossilJEIPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         RecipeManager recipeManager = Minecraft.getInstance().level.getRecipeManager();
-        registration.addRecipes(ANALYZER, recipeManager.getAllRecipesFor(ModRecipes.ANALYZER_TYPE.get()));
-        registration.addRecipes(CULTURE_VAT, recipeManager.getAllRecipesFor(ModRecipes.CULTURE_VAT_TYPE.get()));
-        registration.addRecipes(SIFTER, recipeManager.getAllRecipesFor(ModRecipes.SIFTER_TYPE.get()));
-        registration.addRecipes(WORKTABLE, recipeManager.getAllRecipesFor(ModRecipes.WORKTABLE_TYPE.get()));
+        registration.addRecipes(ANALYZER, values(recipeManager.getAllRecipesFor(ModRecipes.ANALYZER_TYPE.get())));
+        registration.addRecipes(CULTURE_VAT, values(recipeManager.getAllRecipesFor(ModRecipes.CULTURE_VAT_TYPE.get())));
+        registration.addRecipes(SIFTER, values(recipeManager.getAllRecipesFor(ModRecipes.SIFTER_TYPE.get())));
+        registration.addRecipes(WORKTABLE, values(recipeManager.getAllRecipesFor(ModRecipes.WORKTABLE_TYPE.get())));
     }
 
     @Override
@@ -83,4 +85,10 @@ public class FossilJEIPlugin implements IModPlugin {
         });
     }
 
+    /**
+     * 1.21 recipe managers return {@link RecipeHolder}s; the categories work on the recipes themselves.
+     */
+    private static <R extends Recipe<?>> List<R> values(List<RecipeHolder<R>> holders) {
+        return holders.stream().map(RecipeHolder::value).toList();
+    }
 }

@@ -5,7 +5,6 @@ import com.github.teamfossilsarcheology.fossil.recipe.MultiOutputAndSlotsRecipe;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import com.mojang.blaze3d.vertex.Tesselator;
 import it.unimi.dsi.fastutil.doubles.DoubleComparators;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -103,11 +102,11 @@ public abstract class MultiOutputCategory<T extends MultiOutputAndSlotsRecipe> i
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0.0, 0.0, 100 + 200.0F);
         String string = FORMAT.format(percentage);
-        MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
+        MultiBufferSource.BufferSource bufferSource = guiGraphics.bufferSource();
         float xOffset = Math.min(11, fr.width(string) / 2f);
         fr.drawInBatch(string, (xPosition + 8 - xOffset), (yPosition + 16 + 1), 16777215, true,
                 guiGraphics.pose().last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
-        bufferSource.endBatch();
+        guiGraphics.flush();
         guiGraphics.pose().popPose();
     }
 

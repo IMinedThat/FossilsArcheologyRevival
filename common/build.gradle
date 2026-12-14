@@ -2,15 +2,14 @@ architectury {
     common enabled_platforms.split(',')
 }
 
-// PORT (Phase 2): optional-mod integrations are temporarily excluded from compilation. Their
-// host-mod APIs (REI/JEI/EMI/CarryOn/Farmers Delight) changed for 1.21.1 and their deps are
-// deferred. Re-include these in Phase 3 once each integration is ported. compat/geckolib is
+// PORT: optional-mod integrations not yet ported are excluded from compilation. Their
+// host-mod APIs (REI/EMI/CarryOn/Farmers Delight) changed for 1.21.1 and their deps are
+// deferred. JEI is ported. Re-include these in Phase 3 once each integration is ported. compat/geckolib is
 // a hard dependency (core animation) and stays IN.
 sourceSets {
     main {
         java {
             exclude "**/compat/emi/**"
-            exclude "**/compat/jei/**"
             exclude "**/compat/rei/**"
             exclude "**/compat/carryon/**"
             exclude "**/compat/farmers/**"
@@ -46,6 +45,6 @@ dependencies {
     // their compat source in common will be handled alongside the platform compat port.
     //modCompileOnly "me.shedaniel:RoughlyEnoughItems-api:$rei_version"
     //modCompileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin:$rei_version"
-    //modCompileOnly "mezz.jei:jei-$minecraft_version-common-api:$jei_version"
+    modCompileOnly "mezz.jei:jei-$minecraft_version-common-api:$jei_version"
     //modCompileOnly "dev.emi:emi-xplat-intermediary:$emi_version+$minecraft_version:api"
 }

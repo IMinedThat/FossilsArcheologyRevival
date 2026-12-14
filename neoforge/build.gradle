@@ -57,7 +57,11 @@ dependencies {
     // MixinExtras is BUNDLED by NeoForge 21.1.x — compile-time only; do NOT shade/include at runtime.
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.4.1"))
 
-    // --- Optional integrations (REI / EMI / JEI / Jade / Create / Farmers Delight & addons / Alex's Mobs /
+    // JEI: API at compile time; the full mod only on the dev runtime classpath (never bundled in the jar).
+    modCompileOnly "mezz.jei:jei-$minecraft_version-neoforge-api:$jei_version"
+    modLocalRuntime "mezz.jei:jei-$minecraft_version-neoforge:$jei_version"
+
+    // --- Optional integrations (REI / EMI / Jade / Create / Farmers Delight & addons / Alex's Mobs /
     //     Prehistoric Fauna) are DEFERRED to Phase 3. Their 1.21.1 NeoForge coordinates differ from the
     //     1.20.1 Forge ones and must each be re-resolved before re-adding. See forge/build.gradle for the
     //     original list. ---
