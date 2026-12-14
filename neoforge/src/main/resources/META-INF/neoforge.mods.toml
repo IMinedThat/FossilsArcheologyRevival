@@ -20,6 +20,15 @@ config = "fossil_common.mixins.json"
 [[mixins]]
 config = "fossil_neoforge.mixins.json"
 
+# MoreHitboxes 1.21.1-1.9.4-alpha (NeoForge) ships morehitboxes.mixins.json but does not declare it in its own
+# neoforge.mods.toml, so NeoForge never applies its mixins. Without them a mob's attack bounds are never
+# recomputed after construction (they stay at the world origin), so prehistoric creatures chase targets but
+# never get in "range" to attack, and multipart hitboxes/attack boxes do not work. Declaring the config here
+# makes NeoForge load it; Mixin de-duplicates configs by name, so this stays harmless once MoreHitboxes
+# declares it itself.
+[[mixins]]
+config = "morehitboxes.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"
