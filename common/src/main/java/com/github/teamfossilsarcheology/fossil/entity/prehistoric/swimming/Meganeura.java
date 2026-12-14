@@ -286,9 +286,15 @@ public class Meganeura extends Prehistoric implements FlyingAnimal, SwimmingAnim
         return !isBaby();
     }
 
-    //1.21.1: LivingEntity#canBreatheUnderwater() is now final (reads the can_breathe_under_water entity_type tag).
-    //Babies used to breathe underwater while adults fly — that conditional can't be expressed by a static tag.
-    //TODO(Phase 5): re-implement baby-only underwater breathing (e.g. via custom air-supply handling).
+    /**
+     * 1.20.1 overrode canBreatheUnderwater() to return isBaby(): the aquatic nymphs breathe underwater, the flying
+     * adults do not. In 1.21.1 canBreatheUnderwater() is final and driven by the static can_breathe_under_water tag,
+     * so Meganeura is deliberately NOT in that tag and babies instead never lose air while submerged.
+     */
+    @Override
+    protected int decreaseAirSupply(int currentAir) {
+        return isBaby() ? currentAir : super.decreaseAirSupply(currentAir);
+    }
 
     @Override
     public boolean isAmphibious() {
@@ -320,7 +326,7 @@ public class Meganeura extends Prehistoric implements FlyingAnimal, SwimmingAnim
         return isBaby() ? PrehistoricEntityInfoAI.Moving.SEMI_AQUATIC : PrehistoricEntityInfoAI.Moving.FLIGHT;
     }
 
-    // PORT TODO (Phase 4): vanilla MobType removed in 1.21.1; add to minecraft:arthropod entity_type tag.
+    // 1.21.1: MobType.ARTHROPOD is replaced by the minecraft:arthropod entity_type tag (data/minecraft/tags).
 
     @Nullable
     @Override

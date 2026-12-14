@@ -149,9 +149,9 @@ public abstract class PrehistoricSwimming extends Prehistoric implements Swimmin
         }
     }
 
-    // PORT (1.21.1): vanilla MobType removed. Former MobType.WATER role is covered by the
-    // `instanceof PrehistoricSwimming` checks in Prehistoric; add to an aquatic entity_type tag
-    // in Phase 4 if any tag-driven behavior needs it.
+    // 1.21.1: MobType.WATER is replaced by the minecraft:aquatic entity_type tag (Impaling bonus) plus the
+    // `instanceof PrehistoricSwimming` checks in Prehistoric. Megalograptus and the trilobites were ARTHROPOD in
+    // 1.20.1, so they are in minecraft:arthropod instead of minecraft:aquatic.
 
     @Override
     public boolean checkSpawnObstruction(LevelReader level) {
@@ -179,7 +179,7 @@ public abstract class PrehistoricSwimming extends Prehistoric implements Swimmin
     }
 
     //1.21.1: LivingEntity#canBreatheUnderwater() is now final and reads the entity_type tag
-    //minecraft:can_breathe_under_water. TODO(Phase 4): add swimming prehistorics to that tag in datagen.
+    //minecraft:can_breathe_under_water; every PrehistoricSwimming subclass is listed there (data/minecraft/tags).
 
     @Override
     protected @NotNull MovementEmission getMovementEmission() {

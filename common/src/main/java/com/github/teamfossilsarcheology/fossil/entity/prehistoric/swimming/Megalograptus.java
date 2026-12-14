@@ -33,7 +33,7 @@ public class Megalograptus extends PrehistoricSwimmingBucketable {
         return PrehistoricEntityInfo.MEGALOGRAPTUS;
     }
 
-    // PORT TODO (Phase 4): vanilla MobType removed in 1.21.1; add to minecraft:arthropod entity_type tag.
+    // 1.21.1: MobType.ARTHROPOD is replaced by the minecraft:arthropod entity_type tag (data/minecraft/tags).
 
     @Override
     public Item getOrderItem() {

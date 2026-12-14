@@ -75,8 +75,7 @@ public class FriendlyPiglin extends TamableAnimal {
         targetSelector.addGoal(3, new HurtByTargetGoal(this).setAlertOthers());
     }
 
-    // PORT TODO (Phase 4): vanilla MobType removed in 1.21.1. Restore "undead" behavior by adding
-    // this entity to the minecraft:undead entity_type tag via datapack.
+    // 1.21.1: MobType.UNDEAD is replaced by the minecraft:undead entity_type tag (data/minecraft/tags).
 
     @Override
     public void aiStep() {

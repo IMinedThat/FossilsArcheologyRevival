@@ -154,8 +154,7 @@ public class Arthropleura extends Prehistoric {
         return PrehistoricEntityInfo.ARTHROPLEURA;
     }
 
-    // PORT TODO (Phase 4): vanilla MobType removed in 1.21.1. Restore behavior by adding this
-    // entity to the minecraft:arthropod entity_type tag via datapack.
+    // 1.21.1: MobType.ARTHROPOD is replaced by the minecraft:arthropod entity_type tag (data/minecraft/tags).
 
     @Override
     public Item getOrderItem() {
