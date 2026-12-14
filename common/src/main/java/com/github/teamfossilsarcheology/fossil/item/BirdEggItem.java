@@ -20,6 +20,10 @@ public class BirdEggItem extends PrehistoricEntityItem {
         this.cultivated = cultivated;
     }
 
+    public boolean isCultivated() {
+        return cultivated;
+    }
+
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         ItemStack stack = player.getItemInHand(usedHand);

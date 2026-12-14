@@ -2,6 +2,8 @@ package com.github.teamfossilsarcheology.fossil.neoforge.tests;
 
 import com.github.teamfossilsarcheology.fossil.FossilMod;
 import com.github.teamfossilsarcheology.fossil.client.DinopediaBioLoader;
+import com.github.teamfossilsarcheology.fossil.entity.ModEntities;
+import com.github.teamfossilsarcheology.fossil.entity.ThrownBirdEgg;
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.PrehistoricEntityInfo;
 import com.github.teamfossilsarcheology.fossil.item.ModItems;
 import net.minecraft.gametest.framework.GameTest;
@@ -9,6 +11,7 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -56,5 +59,22 @@ public class MiscTests {
             throw new GameTestAssertException("fossil:tar_drop should be in c:slime_balls");
         }
         helper.succeed();
+    }
+
+    /**
+     * A thrown bird egg loaded from disk (saved mid-flight) has no type set, because only the throwing code sets it.
+     * It used to crash the server with a NullPointerException when it landed. It must now take its type from its
+     * item: a cultivated dodo egg always hatches one dodo.
+     */
+    @GameTest(batch = "misc_egg", template = "combat_arena", timeoutTicks = 60)
+    public static void loadedBirdEggHatches(GameTestHelper helper) {
+        ThrownBirdEgg egg = ModEntities.THROWN_BIRD_EGG.get().create(helper.getLevel());
+        if (egg == null) {
+            throw new GameTestAssertException("Could not create thrown bird egg");
+        }
+        egg.setItem(new ItemStack(PrehistoricEntityInfo.DODO.cultivatedBirdEggItem));
+        egg.moveTo(helper.absoluteVec(new Vec3(7.5, 3, 7.5)));
+        helper.getLevel().addFreshEntity(egg);
+        helper.succeedWhen(() -> helper.assertEntityPresent(ModEntities.DODO.get()));
     }
 }

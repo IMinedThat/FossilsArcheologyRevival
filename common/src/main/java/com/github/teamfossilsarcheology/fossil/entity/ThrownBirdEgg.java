@@ -1,10 +1,12 @@
 package com.github.teamfossilsarcheology.fossil.entity;
 
+import com.github.teamfossilsarcheology.fossil.FossilMod;
 import com.github.teamfossilsarcheology.fossil.advancements.ModTriggers;
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.EntityInfo;
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.Prehistoric;
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.PrehistoricMobType;
 import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.VanillaEntityInfo;
+import com.github.teamfossilsarcheology.fossil.item.BirdEggItem;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.BlockSource;
@@ -84,11 +86,26 @@ public class ThrownBirdEgg extends ThrowableItemProjectile {
         result.getEntity().hurt(damageSources().thrown(this, getOwner()), 0);
     }
 
+    /**
+     * The type and cultivated flag are only set by the code that throws the egg and are not saved, so an egg
+     * loaded from disk (saved mid-flight) or created with /summon has no type. Both are recovered from the
+     * egg's item stack, which vanilla does save.
+     */
+    private boolean resolveTypeFromItem() {
+        if (info == null && getItem().getItem() instanceof BirdEggItem eggItem) {
+            info = eggItem.getInfo();
+            cultivated = eggItem.isCultivated();
+        }
+        return info != null;
+    }
+
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!level().isClientSide) {
-            if (cultivated) {
+            if (!resolveTypeFromItem()) {
+                FossilMod.LOGGER.warn("Thrown bird egg at {} has no bird egg item ({}); nothing hatches", blockPosition(), getItem());
+            } else if (cultivated) {
                 spawnAnimal(1);
             } else if (random.nextInt(8) == 0) {
                 int amount = 1;
