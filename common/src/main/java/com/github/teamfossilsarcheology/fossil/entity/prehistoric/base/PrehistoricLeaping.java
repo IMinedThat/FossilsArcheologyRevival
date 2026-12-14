@@ -74,8 +74,14 @@ public abstract class PrehistoricLeaping extends Prehistoric {
         super.onSyncedDataUpdated(key);
     }
 
-    //1.21.1: getMyRidingOffset() removed. The small -0.025 riding offset is cosmetic; TODO(Phase 5) re-apply
-    //via getVehicleAttachmentPoint / EntityAttachments if the riding pose looks off.
+    /**
+     * Upstream gave leaping creatures a riding offset of -0.025 (1.20 {@code getMyRidingOffset}). In 1.21 a passenger
+     * is lowered by its vehicle attachment, so raising that by 0.025 restores it on every vehicle.
+     */
+    @Override
+    public @NotNull Vec3 getVehicleAttachmentPoint(@NotNull Entity entity) {
+        return super.getVehicleAttachmentPoint(entity).add(0, 0.025, 0);
+    }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {

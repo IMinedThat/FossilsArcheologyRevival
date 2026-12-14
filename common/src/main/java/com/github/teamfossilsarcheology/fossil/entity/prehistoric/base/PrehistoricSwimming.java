@@ -264,8 +264,7 @@ public abstract class PrehistoricSwimming extends Prehistoric implements Swimmin
         super.positionRider(passenger, callback);
         if (passenger != getRidingPlayer() && isDoingGrabAttack()) {
             getEntityHitboxData().getAnchorData().getAnchorPos("grab_pos").ifPresentOrElse(pos -> {
-                //1.21.1: getMyRidingOffset() removed; passenger vertical offset is handled via attachment points now.
-                callback.accept(passenger, pos.x, pos.y, pos.z);
+                callback.accept(passenger, pos.x, pos.y + ridingOffset(passenger, this), pos.z);
             }, () -> {
                 // holy magic numbers. what is going on here?
                 // I'm guessing the numbers were tweaked until it looked good?

@@ -608,17 +608,29 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
         if (canBeControlledByRider() && passenger instanceof LivingEntity livingEntity) {
             yBodyRot = livingEntity.yHeadRot;
         }
-        //1.21.1: passenger.getMyRidingOffset() was removed; it was a small per-passenger vertical nudge (cosmetic).
-        // Use 0 here. If rider feet end up clipping for specific passengers, move this to getPassengerAttachmentPoint.
         getEntityHitboxData().getAnchorData().getAnchorPos("rider_pos").ifPresentOrElse(pos -> {
             if (passenger instanceof Player) {
-                callback.accept(passenger, pos.x, pos.y - 0.2, pos.z);
+                callback.accept(passenger, pos.x, pos.y + ridingOffset(passenger, this) - 0.2, pos.z);
             } else {
-                callback.accept(passenger, pos.x, pos.y, pos.z);
+                callback.accept(passenger, pos.x, pos.y + ridingOffset(passenger, this), pos.z);
             }
         }, () -> {
-            callback.accept(passenger, getX(), getY() + getPassengersRidingOffset(), getZ());
+            callback.accept(passenger, getX(), getY() + getPassengersRidingOffset() + ridingOffset(passenger, this), getZ());
         });
+    }
+
+    /**
+     * The passenger's own vertical offset on a seat, i.e. what 1.20's {@code Entity#getMyRidingOffset()} returned. 1.21
+     * removed it. Upstream's seats are positioned by hand and were tuned for players with the 1.20 player value of
+     * -0.35. 1.21 instead lowers players by their 0.6 vehicle attachment and raised vanilla seats to compensate, which
+     * these hand-placed seats never were. Other passengers use their 1.21 vehicle attachment, which is 0 for most mobs,
+     * as their 1.20 offset was.
+     */
+    public static double ridingOffset(Entity passenger, Entity vehicle) {
+        if (passenger instanceof Player) {
+            return -0.35;
+        }
+        return -passenger.getVehicleAttachmentPoint(vehicle).y;
     }
 
     public double getJumpStrength() {

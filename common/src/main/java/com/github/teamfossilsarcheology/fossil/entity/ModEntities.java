@@ -78,7 +78,10 @@ public class ModEntities {
     public static final RegistrySupplier<EntityType<Protoceratops>> PROTOCERATOPS = registerDino("protoceratops", Protoceratops::new, 1.5f, 1.25f);
     public static final RegistrySupplier<EntityType<Psittacosaurus>> PSITTACOSAURUS = registerDino("psittacosaurus", Psittacosaurus::new, 1.5f, 1.25f);
     public static final RegistrySupplier<EntityType<Pteranodon>> PTERANODON = registerDino("pteranodon", Pteranodon::new, 0.7f, 1f);
-    public static final RegistrySupplier<EntityType<Quagga>> QUAGGA = registerDino("quagga", Quagga::new, 1.3964844f, 1.6f);
+    // Upstream raised the quagga seat 0.25 above a horse's. 1.21 moved seats to passenger attachments: a horse's is
+    // 1.44375 (EntityType.HORSE), so the quagga's is that plus 0.25.
+    public static final RegistrySupplier<EntityType<Quagga>> QUAGGA = ENTITIES.register("quagga", () -> EntityType.Builder.of(Quagga::new, MobCategory.CREATURE)
+            .sized(1.3964844f, 1.6f).passengerAttachments(1.44375f + 0.25f).clientTrackingRange(8).build("quagga"));
     public static final RegistrySupplier<EntityType<Quetzalcoatlus>> QUETZALCOATLUS = registerDino("quetzalcoatlus", Quetzalcoatlus::new, 1f, 2f);
     public static final RegistrySupplier<EntityType<Sarcosuchus>> SARCOSUCHUS = registerDino("sarcosuchus", Sarcosuchus::new, 2, 1);
     public static final RegistrySupplier<EntityType<Smilodon>> SMILODON = registerDino("smilodon", Smilodon::new, 1.2f, 1.4f);
