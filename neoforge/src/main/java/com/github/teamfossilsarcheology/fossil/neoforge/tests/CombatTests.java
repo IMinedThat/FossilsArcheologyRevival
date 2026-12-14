@@ -10,6 +10,7 @@ import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -158,6 +159,29 @@ public class CombatTests {
             }));
         }
         return tests;
+    }
+
+    /**
+     * Only its owner may leash a tamed creature (upstream checked the leashing player in canBeLeashed(Player)).
+     */
+    @GameTestGenerator
+    public static Collection<TestFunction> leashing() {
+        Species species = new Species("triceratops", ModEntities.TRICERATOPS, true);
+        return List.of(test("non_owner_cannot_leash", species, helper -> {
+            Prehistoric dino = (Prehistoric) spawnAdult(helper, species.type().get(), new Vec3(5.5, 2, 5.5));
+            dino.setTame(true, true);
+            dino.setOwnerUUID(UUID.randomUUID());
+            ServerPlayer stranger = makeSurvivalPlayer(helper, new Vec3(8.5, 2, 8.5));
+            stranger.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LEAD, 2));
+            stranger.interactOn(dino, InteractionHand.MAIN_HAND);
+            if (dino.isLeashed()) {
+                helper.fail("A player who does not own the " + species.name() + " leashed it");
+            }
+            if (stranger.getMainHandItem().getCount() != 2) {
+                helper.fail("The lead was used up although nothing was leashed");
+            }
+            helper.succeed();
+        }));
     }
 
     private static TestFunction test(String prefix, Species species, Consumer<GameTestHelper> body) {

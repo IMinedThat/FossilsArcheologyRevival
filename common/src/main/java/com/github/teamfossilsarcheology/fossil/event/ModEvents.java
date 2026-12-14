@@ -105,6 +105,11 @@ public class ModEvents {
         });
         InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) -> {
             ItemStack stack = player.getItemInHand(hand);
+            if (stack.is(Items.LEAD) && entity instanceof Prehistoric dino && dino.canBeLeashed() && !dino.isOwnedBy(player)) {
+                // Only the owner may leash a creature (upstream: canBeLeashed(player) && isOwnedBy(player)). 1.21's
+                // canBeLeashed() has no player, and vanilla handles the lead before mobInteract, so stop it here.
+                return EventResult.interruptFalse();
+            }
             if (stack.getItem() instanceof MammalEmbryoItem embryoItem) {
                 if (entity instanceof Animal animal && PrehistoricEntityInfo.isMammal(animal) && !animal.isBaby()) {
                     if (ModCapabilities.hasEmbryo(animal)) {

@@ -583,8 +583,8 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
 
     @Override
     public boolean canBeLeashed() {
-        //1.21.1: canBeLeashed lost its Player arg, so we can no longer check the specific leashing player.
-        //Preserve the "only tamed dinos can be leashed" intent via isTame().
+        //1.21.1: canBeLeashed lost its Player arg. Only tame creatures can be leashed; the owner check that upstream
+        //did here (isOwnedBy(player)) is in ModEvents' INTERACT_ENTITY handler.
         return super.canBeLeashed() && isTame();
     }
 
