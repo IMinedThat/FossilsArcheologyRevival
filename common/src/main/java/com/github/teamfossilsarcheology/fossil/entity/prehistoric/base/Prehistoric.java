@@ -68,6 +68,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob.AgeableMobGroupData;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -508,9 +509,13 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
         getAttribute(Attributes.FOLLOW_RANGE).addPermanentModifier(new AttributeModifier(FossilMod.location("random_spawn_bonus"), this.random.nextGaussian() * 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         if (spawnDataIn instanceof PrehistoricGroupData prehistoricGroupData) {
             setAgeInDays(prehistoricGroupData.ageInDays());
+        } else if (spawnDataIn instanceof AgeableMobGroupData ageableMobGroupData) {
+            //Upstream e9dc0d7b5: honour vanilla's baby spawn data, so other mods can spawn baby dinos
+            if (ageableMobGroupData.isShouldSpawnBaby() && random.nextFloat() <= ageableMobGroupData.getBabySpawnChance()) {
+                setAgeInDays(0);
+            }
         } else if (spawnDataIn == null) {
-            spawnDataIn = new PrehistoricGroupData(data().adultAgeDays());
-            setAgeInDays(((PrehistoricGroupData) spawnDataIn).ageInDays);
+            setAgeInDays(data().adultAgeDays());
         }
         updateAbilities();
         setHunger(getMaxHunger() / 2);
@@ -1015,6 +1020,15 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
 
     public boolean isTeen() {
         return getAgeInDays() >= data().teenAgeDays() && getAgeInDays() < data().adultAgeDays();
+    }
+
+    /**
+     * Vanilla's setBaby only changes AgeableMob's own age, which prehistoric mobs do not use for growth. Map it to the
+     * creature's age so other mods can make dinos babies or adults with vanilla methods (upstream e9dc0d7b5).
+     */
+    @Override
+    public void setBaby(boolean baby) {
+        setAgeInDays(baby ? 0 : data().adultAgeDays());
     }
 
     @Override

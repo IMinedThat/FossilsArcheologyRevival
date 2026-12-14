@@ -31,6 +31,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import com.github.teamfossilsarcheology.fossil.entity.prehistoric.base.Prehistoric;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.MobSpawnType;
 import java.util.List;
 
 @PrefixGameTestTemplate(value = false)
@@ -172,6 +175,32 @@ public class MiscTests {
             if (path.getNodePos(i).equals(absoluteTar)) {
                 throw new GameTestAssertException("Pig path goes through tar");
             }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Other mods make mobs babies through vanilla: AgeableMobGroupData at spawn, or setBaby. Prehistoric mobs track
+     * their own age, so both must map onto it (upstream e9dc0d7b5).
+     */
+    @GameTest(batch = "misc", template = "empty", timeoutTicks = 2)
+    public static void vanillaBabyMethodsWork(GameTestHelper helper) {
+        Prehistoric dino = ModEntities.TRICERATOPS.get().create(helper.getLevel());
+        if (dino == null) {
+            throw new GameTestAssertException("Could not create triceratops");
+        }
+        dino.finalizeSpawn(helper.getLevel(), helper.getLevel().getCurrentDifficultyAt(helper.absolutePos(BlockPos.ZERO)),
+                MobSpawnType.SPAWN_EGG, new AgeableMob.AgeableMobGroupData(1.0f));
+        if (!dino.isBaby()) {
+            throw new GameTestAssertException("Spawn data with baby chance 1 should give a baby, got age " + dino.getAgeInDays() + " days");
+        }
+        dino.setBaby(false);
+        if (!dino.isAdult()) {
+            throw new GameTestAssertException("setBaby(false) should make an adult, got age " + dino.getAgeInDays() + " days");
+        }
+        dino.setBaby(true);
+        if (!dino.isBaby()) {
+            throw new GameTestAssertException("setBaby(true) should make a baby, got age " + dino.getAgeInDays() + " days");
         }
         helper.succeed();
     }
