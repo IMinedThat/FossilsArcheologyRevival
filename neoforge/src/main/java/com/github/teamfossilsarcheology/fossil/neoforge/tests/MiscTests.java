@@ -123,10 +123,9 @@ public class MiscTests {
     }
 
     /**
-     * Since 1.21 a block entity's constructor throws unless its type lists the block. A fossil block that reuses a
-     * vanilla block entity type (the comfy bed uses minecraft:bed) cannot be placed or generated unless it was added
-     * to that type. The failure crashed chunk generation in the Anu lair. Every fossil block's default state must be
-     * able to create its block entity.
+     * Since 1.21 a block entity's constructor throws unless its type lists the block. The comfy bed inherited
+     * minecraft:bed's block entity, so it could not be placed, and chunk generation in the Anu lair crashed. Every
+     * fossil block's default state must be able to create its block entity.
      */
     @GameTest(batch = "misc", template = "empty", timeoutTicks = 2)
     public static void allBlockEntitiesAcceptTheirBlocks(GameTestHelper helper) {
@@ -143,6 +142,26 @@ public class MiscTests {
         }
         if (!invalid.isEmpty()) {
             throw new GameTestAssertException("Blocks rejected by their block entity type: " + invalid);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The comfy bed is drawn by its block model alone. If it had a vanilla BedBlockEntity, the vanilla BedRenderer
+     * would draw a white bed through it, which flickers (upstream's 1.20 renderer skipped it). Both halves of a placed
+     * comfy bed must have no block entity.
+     */
+    @GameTest(batch = "misc", template = "combat_arena", timeoutTicks = 2)
+    public static void comfyBedHasNoBlockEntity(GameTestHelper helper) {
+        BlockPos foot = new BlockPos(7, 2, 7);
+        net.minecraft.world.level.block.state.BlockState state = ModBlocks.COMFY_BED.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.NORTH);
+        helper.setBlock(foot, state);
+        helper.setBlock(foot.north(), state.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+        helper.assertBlockPresent(ModBlocks.COMFY_BED.get(), foot);
+        helper.assertBlockPresent(ModBlocks.COMFY_BED.get(), foot.north());
+        if (helper.getLevel().getBlockEntity(helper.absolutePos(foot)) != null || helper.getLevel().getBlockEntity(helper.absolutePos(foot.north())) != null) {
+            throw new GameTestAssertException("Comfy bed should have no block entity, so the vanilla bed renderer cannot draw over it");
         }
         helper.succeed();
     }

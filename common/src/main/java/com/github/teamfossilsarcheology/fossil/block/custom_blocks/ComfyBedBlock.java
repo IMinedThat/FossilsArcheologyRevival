@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -39,6 +40,17 @@ public class ComfyBedBlock extends BedBlock {
     @Override
     public @NotNull RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
+    }
+
+    /**
+     * The comfy bed is drawn entirely by its block model and needs no block entity. Inheriting BedBlock's would give it
+     * a vanilla BedBlockEntity, which since 1.21 is rejected unless BlockEntityType.BED lists this block, and once
+     * listed makes the vanilla BedRenderer draw a white vanilla bed through the comfy bed model (z-fighting). On 1.20
+     * the renderer skipped block entities whose type did not list their block, so upstream never showed it.
+     */
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return null;
     }
 
     @Override

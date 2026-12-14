@@ -23,7 +23,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.SpawnPlacementTypes;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -36,7 +35,6 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
@@ -58,7 +56,6 @@ public class NeoForgeFossilMod {
         modEventBus.addListener(this::registerCapabilities);
         modEventBus.addListener(this::registerSpawnPlacements);
         modEventBus.addListener(this::onRegister);
-        modEventBus.addListener(this::addBlocksToVanillaBlockEntityTypes);
         modEventBus.addListener(NeoForgeConfigFix::fixConfig);
         modContainer.registerConfig(ModConfig.Type.COMMON, NeoForgeConfig.COMMON_SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, NeoForgeConfig.CLIENT_SPEC);
@@ -94,13 +91,6 @@ public class NeoForgeFossilMod {
             Registry.register(BuiltInRegistries.CHUNK_GENERATOR, FossilMod.location("treasure_room"), TreasureChunkGenerator.CODEC);
             Registry.register(BuiltInRegistries.CHUNK_GENERATOR, FossilMod.location("anu_lair"), AnuLairChunkGenerator.CODEC);
         }
-    }
-
-    // ComfyBedBlock extends BedBlock and so creates a vanilla BedBlockEntity. Since 1.21 a block entity's constructor
-    // throws unless its type lists the block, which made comfy beds impossible to place and crashed chunk generation
-    // in the Anu lair (its castle contains one), leaving the server unable to shut down. 1.20 had no such check.
-    private void addBlocksToVanillaBlockEntityTypes(BlockEntityTypeAddBlocksEvent event) {
-        event.modify(BlockEntityType.BED, ModBlocks.COMFY_BED.get());
     }
 
     // 1.21 made SpawnPlacements#register private; registration now flows through the mod-bus RegisterSpawnPlacementsEvent.
