@@ -18,7 +18,7 @@ Status:
 
 ## Automated: GameTests (DEV)
 
-Result of the last `/test runall`: **63 tests in 15 batches, 0 failures, no ERROR lines in the server log.**
+Result of the last `/test runall`: **64 tests in 15 batches, 0 failures, no ERROR lines in the server log.**
 
 | Area | Tests | Count | Status |
 |---|---|---|---|
@@ -36,6 +36,7 @@ Result of the last `/test runall`: **63 tests in 15 batches, 0 failures, no ERRO
 | Thrown bird egg saved mid-flight | `loadedbirdegghatches` | 1 | Pass (A/B) |
 | Culture vat save/load while idle | `idleculturevatsaves` | 1 | Pass (A/B) |
 | Every fossil block entity accepts its block | `allblockentitiesaccepttheirblocks` | 1 | Pass (A/B) |
+| Comfy bed has no block entity (no vanilla bed drawn over it) | `comfybedhasnoblockentity` | 1 | Pass (A/B) |
 | Tar pathing | `mobspatharoundtar` | 1 | Pass (A/B) |
 | Vanilla baby methods | `vanillababymethodswork` | 1 | Pass (A/B) |
 | Tree leaves do not decay | `leaves_stay_{palm,cordaites}_{1,2,3}` | 6 | Pass (A/B) |
@@ -68,7 +69,7 @@ Result of the last `/test runall`: **63 tests in 15 batches, 0 failures, no ERRO
 | Creatures | Flocking (gallimimus) | DEV smoke test (5 gallimimus) | Pass |
 | Creatures | Drowning, aquatic tag, Impaling | DEV scripted (BUG-002) | Pass |
 | Creatures | Sleeping hitbox | GameTest | Pass |
-| Creatures | Riding seat heights | Code and bytecode values only | Not verified (M-02) |
+| Creatures | Riding seat heights | Code and bytecode values; user client session (see below) | Reported OK by the user |
 | Creatures | Small predators (compsognathus, ornitholestes) hunting | Same scenario on DEV and on an upstream 1.20.1 reference server | Pass: identical outcome (5/6 chickens killed each) |
 | Fossils & genetics | Analyzer, culture vat, sifter, worktable recipes | GameTests | Pass |
 | Fossils & genetics | Hopper automation of machines | GameTests | Pass |
@@ -84,7 +85,16 @@ Result of the last `/test runall`: **63 tests in 15 batches, 0 failures, no ERRO
 | Technical | AW/AT sync | `checkAccessTransformer` build task | Pass |
 | Technical | Dedicated server | DEV and PROD | Pass |
 | Technical | Multiplayer (client connection, sync packets) | None | Not verified (M-07) |
-| Technical | JEI | Server boots with JEI 19.39 | UI not verified (M-01) |
+| Technical | JEI | Server boots with JEI 19.39; user client session | Analyzer category and recipes reported OK by the user |
+| Technical | Client rendering (comfy bed, figurines and plants, Dinopedia, machine GUIs) | Bytecode checks, GameTest for the bed; fixes BUG-023 to BUG-025 | Fixed; client re-check pending (M-06, M-09, M-10) |
+
+## User client session (2026-12-13)
+
+The user ran the jar built at d38df9bee in a single-player world, inside a larger NeoForge modpack (Create Aeronautics
+and others). They reported that the checklist items they tried worked: the Anu fight, creatures attacking the player
+(including the ankylosaurus, M-03), riding, the analyzer's outputs from biofossils, and the JEI analyzer category
+(M-01). They found three rendering bugs, now fixed: BUG-023 (comfy bed flicker), BUG-024 (figurine textures) and
+BUG-025 (blurry Dinopedia preview). Multiplayer (M-07) was not part of that session.
 
 ## Manual procedures (need a client)
 
@@ -97,6 +107,8 @@ Run these with a NeoForge 21.1.233 client and the mod set from BUILD.md (plus JE
 | M-03 | Ankylosaurus attack on a player | Anger an adult ankylosaurus in survival | It hits the player with its tail attack, and damage is applied |
 | M-04 | Sleeping visuals | `/time set night` near diurnal creatures | Creatures play the sleep animation; their hitbox (F3+B) is the lower sleeping box |
 | M-05 | Animations | Watch postosuchus running, therizinosaurus eating, a T-rex attacking | Animations play without errors in the client log |
-| M-06 | Comfy bed | Craft and place a comfy bed; sleep in it | Bed renders, can be slept in, and gives the Comfy Bed effect |
+| M-06 | Comfy bed | Craft and place a comfy bed; move the camera around it; sleep in it | Bed renders without flicker or a white vanilla bed showing through, can be slept in, and gives the Comfy Bed effect |
 | M-07 | Multiplayer | Two clients on a dedicated server; tame, ride and order a creature; use each machine GUI | Both players see the same creature state; GUIs update; no disconnects |
 | M-08 | Palm trees | `/place feature fossil:palm_tree` near the player | Tree renders normally; the invisible bridge leaves are not visible and do not block movement |
+| M-09 | Figurine and plant textures | Place every figurine (pristine, restored, destroyed), dipteris, zamites, tempskya and a mutant tree tumor | Each shows its own texture, not pieces of other blocks |
+| M-10 | Screen rendering | Right-click a creature with the Dinopedia; open the analyzer, sifter, culture vat, worktable and feeder | The creature preview is sharp; the world behind machine GUIs is dimmed like a vanilla furnace |

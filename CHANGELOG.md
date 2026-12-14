@@ -18,6 +18,9 @@ and evidence are in BUG_TRACKER.md. The upstream changelog follows below.
 - Untamed creatures kept following or staying
 - Missing spawn placement for sentry piglins (startup error)
 - Enchanted book trades did not double the price of treasure enchantments (vanilla 1.21 tag)
+- Comfy bed flickered with a vanilla bed showing through it
+- Figurines and some plants showed textures of other blocks
+- Dinopedia creature preview was blurry; machine GUIs dimmed the world twice
 
 ### Restored from upstream
 - Culture vat, feeder and bio goo crafting recipes, with the common item tags they use
