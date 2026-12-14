@@ -2,15 +2,15 @@ modLoader = "javafml"
 loaderVersion = "${neoforge_loader_range}"
 
 license = "${mod_license}"
-issueTrackerURL = "https://github.com/TeamFossilsArcheology/FossilsArcheologyRevival/issues"
+issueTrackerURL = "https://github.com/IMinedThat/FossilsArcheologyRevival/issues"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
-displayURL = "https://www.curseforge.com/minecraft/mc-mods/fossils"
+displayURL = "https://github.com/IMinedThat/FossilsArcheologyRevival"
 logoFile = "fossils.png"
-credits = "Original mod by Flammarilva and Team July!"
+credits = "Original mod by Flammarilva and Team July! Unofficial NeoForge 1.21.1 port, based on BM-Velvet's port; not supported by the Fossils and Archeology team."
 authors = "${neoforge_mod_authors}"
 description = "${mod_description}"
 

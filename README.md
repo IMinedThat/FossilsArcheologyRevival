@@ -1,15 +1,34 @@
-> [!WARNING]
-> **This is a 100% AI-generated port ("slop port").** This is an unofficial,
-> in-progress attempt to port Fossils & Archeology: Revival to
-> **Minecraft 1.21.1**, produced with heavy use of AI coding tools rather than
-> hand-written by the original team. It is experimental, not affiliated with
-> or endorsed by the upstream Fossils & Archeology team, and is not a stable
-> release. Expect bugs, breaking changes, and AI-generated weirdness.
->
-> It was thrown together just to play with friends while waiting for the
-> official mod to be updated to modern Minecraft versions. **If you want a
-> proper, supported experience, please wait for and use the official
-> Fossils & Archeology: Revival release instead of this port.**
+# Fossils and Archeology Revival: unofficial NeoForge 1.21.1 port
+
+> [!IMPORTANT]
+> **This is an unofficial port.** It is not made, endorsed or supported by the Fossils and Archeology team. Please
+> do not report problems with this port to the official team; use this repository's
+> [issue tracker](https://github.com/IMinedThat/FossilsArcheologyRevival/issues) instead. When the official mod is
+> released for modern Minecraft versions, use that.
+
+This branch ports [Fossils and Archeology Revival](https://github.com/TeamFossilsArcheology/FossilsArcheologyRevival)
+(1.20.1, upstream commit `b400cf242`) to **Minecraft 1.21.1 on NeoForge 21.1**. It builds on
+[BM-Velvet's unofficial 1.21.1 port](https://github.com/BM-Velvet/FossilsArcheologyRevival-1.21.1), which was
+produced largely with AI coding tools. This branch was also developed with heavy AI assistance (Claude Code). It
+fixes that port's bugs, restores upstream features and fixes it left out, and documents and tests the result:
+
+- Creatures attack and deal damage again; crash, save and world-generation bugs are fixed
+  ([BUG_TRACKER.md](BUG_TRACKER.md))
+- Upstream fixes made after the port, and features it dropped, are restored ([UPSTREAM_SYNC.md](UPSTREAM_SYNC.md))
+- What changed from 1.20.1 and why ([PORT_AUDIT.md](PORT_AUDIT.md)); what was tested and how
+  ([TEST_MATRIX.md](TEST_MATRIX.md)); how to build ([BUILD.md](BUILD.md)); changes ([CHANGELOG.md](CHANGELOG.md))
+
+Known limitations (for example, compat with REI, EMI, Jade and Create is not ported yet) are listed in
+BUG_TRACKER.md. Only the NeoForge build is maintained; the Fabric and Forge folders are left from upstream.
+
+**Requirements:** Minecraft 1.21.1, NeoForge 21.1.233 or later, Architectury API 13, GeckoLib 4.7.7, MoreHitboxes
+1.21.1-1.9.4, TerraBlender 4.1. JEI 19 is optional.
+
+**License:** the code is MIT-licensed, as upstream's is. Textures, models, sounds and other assets belong to their
+authors under All Rights Reserved; see [LICENSE](LICENSE). All credit for the mod itself goes to the Fossils and
+Archeology team and the contributors listed below.
+
+---
 
 <p align="center">
     <img src="https://i.imgur.com/G18YFWC.jpeg" alt="Banner"/>
