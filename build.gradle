@@ -47,7 +47,15 @@ subprojects {
                 includeGroup("maven.modrinth")
             }
         }
-        maven { url "https://maven.ladysnake.org/releases" }
+        maven {
+            // Only hosts Cardinal Components (Fabric). Scoped so its proxy's 502s on unrelated paths
+            // cannot break dependency resolution for everything else.
+            url "https://maven.ladysnake.org/releases"
+            content {
+                includeGroupByRegex("dev\\.onyxstudios.*")
+                includeGroupByRegex("org\\.ladysnake.*")
+            }
+        }
         maven {
             name = 'GeckoLib'
             url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
