@@ -22,6 +22,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import com.github.teamfossilsarcheology.fossil.block.entity.CultureVatBlockEntity;
 import com.github.teamfossilsarcheology.fossil.inventory.CultureVatMenu;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import java.util.List;
 
 @PrefixGameTestTemplate(value = false)
@@ -106,6 +109,31 @@ public class MiscTests {
         BlockEntity loaded = BlockEntity.loadStatic(helper.absolutePos(pos), vat.getBlockState(), tag, registries);
         if (!(loaded instanceof CultureVatBlockEntity loadedVat) || loadedVat.getItem(CultureVatMenu.INPUT_SLOT_ID).getCount() != 3) {
             throw new GameTestAssertException("Culture vat input did not survive a save and load");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Since 1.21 a block entity's constructor throws unless its type lists the block. A fossil block that reuses a
+     * vanilla block entity type (the comfy bed uses minecraft:bed) cannot be placed or generated unless it was added
+     * to that type. The failure crashed chunk generation in the Anu lair. Every fossil block's default state must be
+     * able to create its block entity.
+     */
+    @GameTest(batch = "misc", template = "empty", timeoutTicks = 2)
+    public static void allBlockEntitiesAcceptTheirBlocks(GameTestHelper helper) {
+        List<String> invalid = new java.util.ArrayList<>();
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(FossilMod.MOD_ID) || !(block instanceof EntityBlock entityBlock)) {
+                continue;
+            }
+            try {
+                entityBlock.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+            } catch (IllegalStateException e) {
+                invalid.add(BuiltInRegistries.BLOCK.getKey(block) + ": " + e.getMessage());
+            }
+        }
+        if (!invalid.isEmpty()) {
+            throw new GameTestAssertException("Blocks rejected by their block entity type: " + invalid);
         }
         helper.succeed();
     }
