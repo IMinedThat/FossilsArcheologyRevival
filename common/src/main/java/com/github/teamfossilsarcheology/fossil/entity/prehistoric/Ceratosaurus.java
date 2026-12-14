@@ -27,7 +27,7 @@ public class Ceratosaurus extends Prehistoric {
 
     @Override
     protected @NotNull EntityDimensions getDefaultDimensions(Pose poseIn) {
-        if (poseIn == Pose.SLEEPING) {
+        if (isSleeping()) {
             return super.getDefaultDimensions(poseIn).scale(1.3f, 0.5f);
         }
         return super.getDefaultDimensions(poseIn);

@@ -184,6 +184,32 @@ public class CombatTests {
         }));
     }
 
+    /**
+     * Species with a lower sleeping hitbox (here triceratops: 0.65 of its height) must shrink while asleep and grow
+     * back on waking. The port no longer uses Pose.SLEEPING (1.21 collapses that pose to a 0.2 box), so this runs
+     * on the sleeping flag.
+     */
+    @GameTestGenerator
+    public static Collection<TestFunction> sleepingHitbox() {
+        Species species = new Species("triceratops", ModEntities.TRICERATOPS, true);
+        return List.of(test("sleeping_hitbox", species, helper -> {
+            Prehistoric dino = (Prehistoric) spawnAdult(helper, species.type().get(), new Vec3(8.5, 2, 8.5));
+            dino.setNoAi(true);
+            float standing = dino.getBbHeight();
+            dino.sleepSystem.setSleeping(true);
+            float asleep = dino.getBbHeight();
+            dino.sleepSystem.setSleeping(false);
+            float awake = dino.getBbHeight();
+            if (Math.abs(asleep - standing * 0.65f) > 0.01f) {
+                helper.fail("Asleep height " + asleep + " should be 0.65 of standing height " + standing);
+            }
+            if (Math.abs(awake - standing) > 0.01f) {
+                helper.fail("Height after waking " + awake + " should be back to " + standing);
+            }
+            helper.succeed();
+        }));
+    }
+
     private static TestFunction test(String prefix, Species species, Consumer<GameTestHelper> body) {
         String name = "combattests." + prefix + "_" + species.name();
         // Sky access: otherwise the test framework caps the arena with barriers just above the walls, which blocks the

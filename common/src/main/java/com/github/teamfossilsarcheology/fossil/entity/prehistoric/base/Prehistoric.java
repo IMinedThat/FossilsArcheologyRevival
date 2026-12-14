@@ -306,7 +306,9 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
                 }
             }
         }
-        if (AGE_TICK.equals(key)) {
+        if (AGE_TICK.equals(key) || SLEEPING.equals(key)) {
+            //SLEEPING: several species lower their hitbox while asleep (getDefaultDimensions checks isSleeping()).
+            //Upstream did that through Pose.SLEEPING, whose change refreshed the dimensions; see getTargetPose.
             refreshDimensions();
         }
         super.onSyncedDataUpdated(key);
@@ -491,8 +493,8 @@ public abstract class Prehistoric extends TamableAnimal implements GeckoLibMulti
         //1.21.1: do NOT use Pose.SLEEPING for sleeping dinos. The final LivingEntity.getDimensions short-circuits
         //SLEEPING to the static SLEEPING_DIMENSIONS (0.2x0.2 — a tiny hitbox), and GeckoLib's GeoEntityRenderer
         //applies vanilla's sleeping-in-bed rotation for that pose (tipping a bed-less dino "head to sky").
-        //Sleeping is driven entirely by isSleeping() (entity data) — texture, animation, AI, immobility — so the
-        //sleep animation still folds the dino onto the ground without the broken vanilla pose handling.
+        //Sleeping is driven entirely by isSleeping() (entity data) — texture, animation, AI, immobility, and the
+        //lower sleeping hitbox of some species (getDefaultDimensions) — without the broken vanilla pose handling.
         return Pose.STANDING;
     }
 

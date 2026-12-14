@@ -22,7 +22,7 @@ public class Gastornis extends Prehistoric {
 
     @Override
     protected @NotNull EntityDimensions getDefaultDimensions(Pose poseIn) {
-        if (poseIn == Pose.SLEEPING) {
+        if (isSleeping()) {
             return super.getDefaultDimensions(poseIn).scale(1.4f, 0.4f);
         }
         return super.getDefaultDimensions(poseIn);

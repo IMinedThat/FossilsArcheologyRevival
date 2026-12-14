@@ -35,7 +35,7 @@ public class Ankylosaurus extends Prehistoric {
 
     @Override
     protected @NotNull EntityDimensions getDefaultDimensions(Pose poseIn) {
-        if (poseIn == Pose.SLEEPING) {
+        if (isSleeping()) {
             return super.getDefaultDimensions(poseIn).scale(1, 0.7f);
         }
         return super.getDefaultDimensions(poseIn);
