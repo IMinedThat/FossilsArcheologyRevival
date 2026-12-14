@@ -80,8 +80,34 @@ loom {
     }
     // NeoForge specifics:
     //  - Mixins are declared in META-INF/neoforge.mods.toml ([[mixins]]), not via loom.mixinConfig.
-    //  - The common access widener is auto-converted to an access transformer by loom.
+    //  - loom applies the common access widener in dev only. The shipped jar carries the hand-maintained
+    //    META-INF/accesstransformer.cfg instead, which checkAccessTransformer below keeps in sync.
 }
+
+// Fails the build when an access widener entry has no counterpart in the access transformer. A missing
+// entry works in dev (where the widener applies) and then throws IllegalAccessError in production.
+tasks.register('checkAccessTransformer') {
+    def awFile = project(":common").file("src/main/resources/fossil.accesswidener")
+    def atFile = file("src/main/resources/META-INF/accesstransformer.cfg")
+    inputs.files(awFile, atFile)
+    doLast {
+        def at = atFile.readLines().collect { it.trim() }.findAll { it && !it.startsWith('#') }
+        def missing = []
+        awFile.readLines().drop(1).collect { it.trim() }.findAll { it && !it.startsWith('#') }.each { line ->
+            def p = line.split(/\s+/)
+            def owner = p[2].replace('/', '.')
+            String wanted
+            if (p[1] == 'class') wanted = owner
+            else if (p[1] == 'method') wanted = "${owner} ${p[3]}${p[4]}"
+            else wanted = "${owner} ${p[3]}"
+            if (!at.any { it.endsWith(' ' + wanted) }) missing << line
+        }
+        if (missing) {
+            throw new GradleException("accesstransformer.cfg is missing entries for:\n  " + missing.join("\n  "))
+        }
+    }
+}
+processResources.dependsOn checkAccessTransformer
 
 shadowJar {
     configurations = [project.configurations.shadowBundle]
