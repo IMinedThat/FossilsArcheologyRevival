@@ -20,7 +20,7 @@ public abstract class WalkNodeEvaluatorMixin extends NodeEvaluator {
 
     // 1.21 removed WalkNodeEvaluator#isBurningBlock; danger classification now flows through getPathTypeFromState,
     // so mark tar as a fire-damage path here to keep vanilla mobs avoiding tar pits.
-    // TODO(Phase 5): verify pathing behaviour around tar at runtime.
+    // Verified by the GameTest mobspatharoundtar: without this, tar paths as WATER (its NeoForge fluid type default).
     @Inject(method = "getPathTypeFromState", at = @At("RETURN"), cancellable = true)
     private static void addTarAsDangerousPath(BlockGetter level, BlockPos pos, CallbackInfoReturnable<PathType> cir) {
         if (ModBlocks.TAR.isPresent() && level.getBlockState(pos).is(ModBlocks.TAR.get())) {

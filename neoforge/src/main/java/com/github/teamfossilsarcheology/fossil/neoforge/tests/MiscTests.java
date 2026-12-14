@@ -25,6 +25,12 @@ import com.github.teamfossilsarcheology.fossil.inventory.CultureVatMenu;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import com.github.teamfossilsarcheology.fossil.block.ModBlocks;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import java.util.List;
 
 @PrefixGameTestTemplate(value = false)
@@ -134,6 +140,38 @@ public class MiscTests {
         }
         if (!invalid.isEmpty()) {
             throw new GameTestAssertException("Blocks rejected by their block entity type: " + invalid);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Mobs must path around tar, which upstream marked as a burning block. 1.21 removed isBurningBlock, so the port
+     * marks tar as DAMAGE_FIRE in getPathTypeFromState. Tar must have that path type, and a pig's path across the arena
+     * must avoid a tar pit that lies on the straight line to its goal.
+     */
+    @GameTest(batch = "misc_tar", template = "combat_arena", timeoutTicks = 40)
+    public static void mobsPathAroundTar(GameTestHelper helper) {
+        BlockPos tar = new BlockPos(7, 2, 7);
+        helper.setBlock(tar, ModBlocks.TAR.get());
+        Mob pig = helper.spawnWithNoFreeWill(EntityType.PIG, new Vec3(3.5, 2, 7.5));
+        //Ground navigation only builds paths once the mob is on the ground
+        helper.runAfterDelay(10, () -> checkPathAvoids(helper, pig, tar));
+    }
+
+    private static void checkPathAvoids(GameTestHelper helper, Mob pig, BlockPos tar) {
+        PathType tarType = WalkNodeEvaluator.getPathTypeStatic(pig, helper.absolutePos(tar));
+        if (tarType != PathType.DAMAGE_FIRE) {
+            throw new GameTestAssertException("Tar should path as DAMAGE_FIRE like upstream's burning blocks, got " + tarType);
+        }
+        Path path = pig.getNavigation().createPath(helper.absolutePos(new BlockPos(11, 2, 7)), 0);
+        if (path == null || !path.canReach()) {
+            throw new GameTestAssertException("Pig found no path across the arena");
+        }
+        BlockPos absoluteTar = helper.absolutePos(tar);
+        for (int i = 0; i < path.getNodeCount(); i++) {
+            if (path.getNodePos(i).equals(absoluteTar)) {
+                throw new GameTestAssertException("Pig path goes through tar");
+            }
         }
         helper.succeed();
     }
