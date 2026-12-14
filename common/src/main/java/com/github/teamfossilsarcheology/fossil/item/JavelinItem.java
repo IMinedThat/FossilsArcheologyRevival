@@ -63,9 +63,7 @@ public class JavelinItem extends TieredItem {
             }
             int punchLevel = EnchantmentHelper.getItemEnchantmentLevel(enchantment(level, Enchantments.PUNCH), stack);
             if (punchLevel > 0) {
-                // TODO(Phase 4): AbstractArrow.setKnockback(int) was removed in 1.21; arrow knockback is now
-                //  driven by the punch enchantment's data-driven effects on the projectile. Re-wire once the
-                //  Javelin entity exposes a knockback field again.
+                javelin.setKnockback(punchLevel);
             }
             int flameLevel = EnchantmentHelper.getItemEnchantmentLevel(enchantment(level, Enchantments.FLAME), stack);
             if (flameLevel > 0) {

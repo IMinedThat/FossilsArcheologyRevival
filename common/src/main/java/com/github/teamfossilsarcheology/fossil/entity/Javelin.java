@@ -1,5 +1,6 @@
 package com.github.teamfossilsarcheology.fossil.entity;
 
+import com.github.teamfossilsarcheology.fossil.item.JavelinItem;
 import com.github.teamfossilsarcheology.fossil.item.ModItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -7,9 +8,11 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
@@ -39,8 +42,8 @@ public class Javelin extends AbstractArrow {
             setTier(tiers);
         }
         entityData.set(ANCIENT, ancient);
-        //TODO(Phase 5): setPierceLevel(byte) was removed from AbstractArrow (pierce now derives from the weapon's
-        //Piercing enchantment). The javelin no longer pierces 16 entities; re-add via entity data or a weapon item if needed.
+        //1.21 made setPierceLevel private (opened by the access widener); upstream's javelin always pierces 16 entities.
+        setPierceLevel((byte) 16);
         setBaseDamage(getDamage(tier, ancient));
     }
 
@@ -76,10 +79,34 @@ public class Javelin extends AbstractArrow {
         builder.define(TIER_ID, 0);
     }
 
+    /**
+     * Knockback from the Punch enchantment on the thrown javelin, set by {@link JavelinItem}. 1.21 removed
+     * {@code AbstractArrow#setKnockback}; arrow knockback now comes from the enchantments of the weapon the arrow was
+     * fired from, and a javelin has none (it is the weapon itself). Like the 1.20 field, this is not saved.
+     */
+    private int knockback;
+
+    public void setKnockback(int knockback) {
+        this.knockback = knockback;
+    }
+
+    @Override
+    protected void doKnockback(LivingEntity entity, DamageSource damageSource) {
+        super.doKnockback(entity, damageSource);
+        // Same as 1.20 AbstractArrow#onHitEntity for a positive knockback level.
+        if (knockback > 0) {
+            double resistance = Math.max(0.0, 1.0 - entity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+            Vec3 push = getDeltaMovement().multiply(1.0, 0.0, 1.0).normalize().scale(knockback * 0.6 * resistance);
+            if (push.lengthSqr() > 0.0) {
+                entity.push(push.x, 0.1, push.z);
+            }
+        }
+    }
+
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        //1.21.1: setPierceLevel removed (see ctor TODO).
+        setPierceLevel((byte) 16);
         if (level() instanceof ServerLevel && isAncient() && random.nextInt(100) < 30) {
             LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(level());
             lightningBolt.moveTo(Vec3.atBottomCenterOf(blockPosition()));
