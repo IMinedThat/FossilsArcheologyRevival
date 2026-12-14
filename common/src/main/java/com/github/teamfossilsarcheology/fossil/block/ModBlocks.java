@@ -89,6 +89,8 @@ public class ModBlocks {
                     .requiresCorrectToolForDrops().noOcclusion()));
     public static final RegistrySupplier<VolcanoAshVent> ASH_VENT = blockWithDebugItem("ash_vent",
             VolcanoAshVent::new);
+    public static final RegistrySupplier<InvisibleLeavesBlock> INVISIBLE_LEAVES = blockWithDebugItem("invisible_leaves",
+            InvisibleLeavesBlock::new);
 
     public static final RegistrySupplier<DrumBlock> DRUM = registerBlock("drum",
             () -> new DrumBlock(Properties.of().mapColor(MapColor.WOOD).ignitedByLava().instrument(BASS)

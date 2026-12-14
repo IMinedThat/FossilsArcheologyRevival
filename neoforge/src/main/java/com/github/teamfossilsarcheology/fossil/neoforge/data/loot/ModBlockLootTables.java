@@ -52,7 +52,7 @@ import static com.github.teamfossilsarcheology.fossil.item.ModItems.FROZEN_MEAT;
  */
 public class ModBlockLootTables extends BlockLootSubProvider {
 
-    private static final List<Block> NO_TABLE = List.of(ASH_VENT.get(), HOME_PORTAL.get(), ANU_PORTAL.get(), SARCOPHAGUS.get(), TAR.get(),
+    private static final List<Block> NO_TABLE = List.of(ASH_VENT.get(), INVISIBLE_LEAVES.get(), HOME_PORTAL.get(), ANU_PORTAL.get(), SARCOPHAGUS.get(), TAR.get(),
             ANU_STATUE.get(), ANUBITE_STATUE.get(), ANCIENT_CHEST.get(), ANU_BARRIER_ORIGIN.get(), ANU_BARRIER_FACE.get(),
             MUTANT_TREE_TUMOR.get());
     private static final Set<Item> EXPLOSION_RESISTANT = Set.of();
