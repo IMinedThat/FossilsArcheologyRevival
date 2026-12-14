@@ -7,15 +7,15 @@ architectury {
     neoForge()
 }
 
-// PORT: optional-mod integrations and gametests are temporarily excluded from compilation.
+// PORT: optional-mod integrations are temporarily excluded from compilation.
 // compat/** host-mod APIs (REI/JEI/EMI/Jade/Farmers Delight/Alex's Mobs) changed for 1.21.1
-// and their deps are deferred; tests/** are gametest helpers. Re-include each once ported.
+// and their deps are deferred. Re-include each once ported. GameTests (tests/**) are compiled;
+// they only run when enabled with -Dneoforge.enabledGameTestNamespaces=fossil.
 // data/** (datagen) is being ported in Phase 4 Part B — no longer excluded.
 sourceSets {
     main {
         java {
             exclude "**/compat/**"
-            exclude "**/tests/**"
         }
     }
 }
