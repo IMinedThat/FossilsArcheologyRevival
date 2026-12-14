@@ -6,6 +6,7 @@ import com.github.teamfossilsarcheology.fossil.item.ModItems;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -221,8 +222,12 @@ public class ModTrades {
             int level = Mth.nextInt(random, ench.getMinLevel(), ench.getMaxLevel());
             ItemStack itemStack = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(holder, level));
             int cost = 2 + random.nextInt(5 + level * 10) + 3 * level;
-            // TODO(Phase 4): isTreasureOnly() removed — treasure is now the #minecraft:treasure
-            //  enchantment tag; double the cost based on that tag once the datapack defines it.
+            // Upstream doubled the price of treasure-only enchantments. 1.21 replaced isTreasureOnly() with tags, and
+            // vanilla's own book trade uses #minecraft:double_trade_price for this. Fossil's enchantments are not in it,
+            // as they were not treasure-only upstream.
+            if (holder.is(EnchantmentTags.DOUBLE_TRADE_PRICE)) {
+                cost *= 2;
+            }
             if (cost > 64) {
                 cost = 64;
             }
