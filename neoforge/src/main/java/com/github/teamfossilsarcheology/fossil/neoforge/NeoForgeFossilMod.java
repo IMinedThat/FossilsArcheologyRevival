@@ -98,6 +98,10 @@ public class NeoForgeFossilMod {
         event.register(ModEntities.COELACANTH.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Coelacanth::canCoelacanthSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.NAUTILUS.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PrehistoricFish::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.STURGEON.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PrehistoricFish::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        // The anu_lair biome spawns sentry piglins naturally, but upstream never registered a placement for them, so they
+        // used the vanilla defaults for unregistered types. Registering those defaults explicitly keeps that behaviour
+        // and silences NeoForge's "spawn entry but no RegisterSpawnPlacementsEvent registration" error at startup.
+        event.register(ModEntities.SENTRY_PIGLIN.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (type, level, reason, pos, random) -> true, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
