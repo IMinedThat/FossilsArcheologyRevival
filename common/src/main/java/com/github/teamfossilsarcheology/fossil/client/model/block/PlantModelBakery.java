@@ -69,8 +69,10 @@ public class PlantModelBakery {
         vertexData[i + 1] = Float.floatToRawIntBits(vector.y());
         vertexData[i + 2] = Float.floatToRawIntBits(vector.z());
         vertexData[i + 3] = -1;
-        vertexData[i + 4] = Float.floatToRawIntBits(sprite.getU(blockFaceUV.getU(vertexIndex)));
-        vertexData[i + 4 + 1] = Float.floatToRawIntBits(sprite.getV(blockFaceUV.getV(vertexIndex)));
+        //Model UVs are in pixels (0-16) like vanilla block models. Since 1.20.2 TextureAtlasSprite#getU/getV take a 0-1
+        //fraction of the sprite (1.20.1 took 0-16), so unscaled values sampled other textures from the block atlas.
+        vertexData[i + 4] = Float.floatToRawIntBits(sprite.getU(blockFaceUV.getU(vertexIndex) / 16f));
+        vertexData[i + 4 + 1] = Float.floatToRawIntBits(sprite.getV(blockFaceUV.getV(vertexIndex) / 16f));
     }
 
 
