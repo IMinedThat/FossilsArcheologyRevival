@@ -9,6 +9,8 @@ import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.stream.Stream;
 
 public abstract class PrehistoricFlocking extends Prehistoric {
@@ -46,6 +48,27 @@ public abstract class PrehistoricFlocking extends Prehistoric {
 
     public boolean hasGroupLeader() {
         return groupLeader != null;
+    }
+
+    /**
+     * Leaves the group if following the chain of group leaders loops (e.g. A follows B, B follows C, C follows A).
+     * Code that recurses through the leaders, like {@code Gallimimus#aiResponseType()}, would otherwise overflow the
+     * stack and crash the game.
+     * <p>
+     * Ported from upstream 1.20.1-gallimimus-fix (98934e3d9 "Fixed the bug where the game crashes with gallimimus
+     * flocks"). There the check lives in Gallimimus, which made {@code groupLeader} public. This keeps the same
+     * behaviour without exposing the field.
+     */
+    protected void leaveGroupIfLeaderChainLoops() {
+        Set<PrehistoricFlocking> visited = new HashSet<>();
+        PrehistoricFlocking current = this;
+        while (current.hasGroupLeader()) {
+            if (!visited.add(current)) {
+                leaveGroup();
+                return;
+            }
+            current = current.groupLeader;
+        }
     }
 
     public void increaseGroupSize() {
