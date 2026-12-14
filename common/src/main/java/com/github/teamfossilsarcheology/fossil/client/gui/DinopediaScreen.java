@@ -184,14 +184,22 @@ public class DinopediaScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-        renderBackgroundLayer(guiGraphics, mouseX, mouseY);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         renderForegroundLayer(guiGraphics, mouseX, mouseY, partialTick);
         if (!toolTipList.isEmpty()) {
             guiGraphics.renderComponentTooltip(font, toolTipList, mouseX, mouseY);
             toolTipList.clear();
         }
+    }
+
+    /**
+     * Since 1.20.5 Screen#render calls renderBackground itself, which blurs everything already drawn. The book and the
+     * entity must be drawn here, after the blur, or the entity (rendered immediately) ends up blurred.
+     */
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        renderBackgroundLayer(guiGraphics, mouseX, mouseY);
     }
 
     /**
